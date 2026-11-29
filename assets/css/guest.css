@@ -24,21 +24,24 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 12px;
+    padding: 8px 18px;
     border-radius: 999px;
     background: var(--navy-soft);
     color: var(--navy);
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 600;
     margin-bottom: 20px;
 }
 
 .hero-tag::before {
     content: '';
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--orange);
+}
+@media (max-width: 600px) {
+    .hero-tag { font-size: 14px; padding: 6px 14px; }
 }
 
 .hero h1 {
@@ -1659,4 +1662,44 @@
 }
 @media (max-width: 640px) {
     .legal-doc { padding: 22px 18px; }
+}
+.step-cards {
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    counter-reset: kartu;
+}
+
+.step-cards li {
+    counter-increment: kartu;
+    background: #fff;
+    border: 1px solid var(--navy-soft);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.step-cards li::before {
+    content: counter(kartu);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--navy-soft);
+    color: var(--navy);
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    margin-bottom: 10px;
+}
+
+.step-cards strong { display: block; margin-bottom: 4px; }
+.step-cards p { margin: 0; font-size: 14px; opacity: .8; }
+
+@media (max-width: 800px) {
+    .step-cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px) {
+    .step-cards { grid-template-columns: 1fr; }
 }

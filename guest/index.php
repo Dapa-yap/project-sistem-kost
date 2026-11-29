@@ -35,6 +35,39 @@ include ROOT_PATH . '/header/header.php';
                 </div>
             </div>
         </div>
+            <!-- Cara booking -->
+    <?php
+    $langkahBooking = [
+        ['Jadwalkan survey', 'Datang melihat kamar langsung (Senin–Sabtu). Ini disarankan sebelum booking.'],
+        ['Isi form booking', 'Pilih kamar kosong, lalu isi nama, nomor WhatsApp, dan tanggal masuk.'],
+        ['Tunggu konfirmasi', 'Pengelola memeriksa pengajuanmu. Cek statusnya di halaman Status Booking.'],
+        ['Kamar ditahan', 'Setelah dikonfirmasi, kamar berstatus Booking dan ditahan untukmu sampai batas waktu.'],
+        ['Masuk & akun dibuat', 'Pada tanggal masuk, pengelola membuatkan akun penghuni untukmu.'],
+        ['Bayar sewa pertama', 'Tagihan pertama jatuh tempo 7 hari. Transfer, lalu unggah bukti di akunmu.'],
+    ];
+    ?>
+    <section class="section" id="cara-booking">
+        <div class="container">
+            <div class="section-title">
+                <h2>Cara Booking Kamar</h2>
+                <p>Enam langkah dari survey sampai kamu resmi jadi penghuni.</p>
+            </div>
+
+            <ol class="step-cards">
+                <?php foreach ($langkahBooking as [$judul, $isi]): ?>
+                    <li>
+                        <strong><?= e($judul) ?></strong>
+                        <p><?= e($isi) ?></p>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+
+            <div class="section-more">
+                <a class="btn btn-accent" href="<?= url('guest/survey.php') ?>">Jadwalkan Survey</a>
+                <a class="btn btn-outline" href="<?= url('guest/kamar.php?filter=kosong') ?>">Lihat Kamar Kosong</a>
+            </div>
+        </div>
+    </section>
     </section>
 
     <!-- Pilihan kamar -->

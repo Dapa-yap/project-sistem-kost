@@ -285,7 +285,7 @@ function get_penghuni() {
 }
 
 function get_pindah_kamar() {
-    $rows = db_rows('SELECT m.id, u.nama, ka.nomor_kamar AS asal, kt.nomor_kamar AS tujuan, m.tanggal, m.status::text AS status
+    $rows = db_rows('SELECT m.id, u.nama, ka.nomor_kamar AS asal, kt.nomor_kamar AS tujuan, m.tanggal, m.status::text AS status,m.alasan, m.alasan_tolak
                      FROM pindah_kamar m
                      JOIN "user" u ON u.id = m.userid
                      JOIN kamar ka ON ka.id = m.kamar_asal

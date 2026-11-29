@@ -53,12 +53,21 @@ include ROOT_PATH . '/header/header.php';
         <div class="card" style="margin-top:24px">
             <div class="card-head"><h2>Pengajuan Pindah Kamar</h2><span class="badge badge-orange" id="pindah-count"><?= $pending ?> menunggu</span></div>
             <div class="table-wrap"><table class="table">
-                <thead><tr><th>Penghuni</th><th>Kamar Asal</th><th>Kamar Tujuan</th><th>Tanggal Pindah</th><th>Status</th><th>Aksi</th></tr></thead>
+                <thead><tr><th>Penghuni</th><th>Kamar Asal</th><th>Kamar Tujuan</th><th>Tanggal Pindah</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody id="pindah-body">
                     <?php foreach ($pindah as $p): ?>
                         <tr data-pindah="<?= (int) $p['id'] ?>" data-status="<?= e($p['status']) ?>">
                             <td><?= e($p['nama']) ?></td><td><?= e($p['asal']) ?></td><td>ke <?= e($p['tujuan']) ?></td>
                             <td class="nowrap"><?= e(tgl($p['tanggal'])) ?></td>
+                            <td>
+                                <?php if (!empty($p['alasan'])): ?>
+                                    <div><small>Alasan pindah:</small> <?= e($p['alasan']) ?></div>
+                                <?php endif; ?>
+                                <?php if ($p['status'] === 'ditolak' && !empty($p['alasan_tolak'])): ?>
+                                    <div><small>Ditolak karena:</small> <?= e($p['alasan_tolak']) ?></div>
+                                <?php endif; ?>
+                                <?php if (empty($p['alasan']) && empty($p['alasan_tolak'])): ?>-<?php endif; ?>
+                            </td>
                             <td class="col-status"><?= status_badge('pindah', $p['status']) ?></td>
                             <td class="col-aksi"><?php if ($p['status'] === 'menunggu'): ?>
                                 <div class="actions"><button class="btn btn-accent btn-sm" type="button" data-act="proses">Proses</button><button class="btn btn-outline btn-sm" type="button" data-act="tolak">Tolak</button></div>

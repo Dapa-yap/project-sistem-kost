@@ -587,8 +587,9 @@
                 }
                 KK.confirm({
                     type: 'success', title: 'Setujui pindah kamar?',
-                    text: p.nama + ' pindah dari ' + p.asal + ' ke ' + p.tujuan + ' pada ' + KK.fmtDate(p.tanggal) +
-                        '. Kamar ' + p.asal + ' menjadi kosong.',
+                        text: p.nama + ' pindah dari ' + p.asal + ' ke ' + p.tujuan + ' pada ' + KK.fmtDate(p.tanggal) +
+                        '. Kamar ' + p.asal + ' menjadi kosong.' +
+                        (p.alasan ? ' Alasan: ' + p.alasan + '.' : ''),
                     okText: 'Ya, Setujui',
                     onOk: function () {
                         KK.api('admin', 'proses_pindah', { id: p.id }).then(function () {
