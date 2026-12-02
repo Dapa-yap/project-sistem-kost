@@ -23,9 +23,7 @@ include ROOT_PATH . '/header/header.php';
             <button class="chip" data-filter="terlambat">Terlambat</button>
         </div>
 
-        <div class="split">
-            <div>
-                        <div class="card">
+        <div class="card">
             <div class="card-head"><h2>Daftar Tagihan</h2></div>
             <div class="table-wrap"><table class="table table-stack">
                 <thead><tr><th>Penghuni</th><th>Kamar</th><th>Periode</th><th>Jumlah</th><th>Jatuh Tempo</th><th>Bukti</th><th>Status</th></tr></thead>
