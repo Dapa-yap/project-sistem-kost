@@ -315,13 +315,14 @@ function periode_label($date) {
 function get_tagihan_penghuni() {
     $u = current_user();
     if (!$u) return [];
-    $rows = db_rows('SELECT id, tanggal_tagihan, jatuh_tempo, jumlah, status::text AS status, bukti_pembayaran
+    $rows = db_rows('SELECT id, tanggal_tagihan, jatuh_tempo, jumlah, status::text AS status, bukti_pembayaran, catatan_tolak
                      FROM pembayaran WHERE userid = ? ORDER BY tanggal_tagihan DESC, id DESC', [$u['id']]);
     $out = [];
     foreach ($rows as $r) {
         $out[] = ['id' => (int) $r['id'], 'periode' => periode_label($r['tanggal_tagihan']), 'tgl_tagihan' => $r['tanggal_tagihan'],
                   'jatuh_tempo' => $r['jatuh_tempo'], 'jumlah' => (int) $r['jumlah'],
-                  'status' => norm_status($r['status']), 'bukti' => $r['bukti_pembayaran']];
+                  'status' => norm_status($r['status']), 'bukti' => $r['bukti_pembayaran'],
+                  'catatan_tolak' => $r['catatan_tolak']];
     }
     return $out;
 }

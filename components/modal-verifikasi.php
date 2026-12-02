@@ -19,3 +19,20 @@
         </div>
     </div>
 </div>
+<div class="modal-overlay" id="modal-tolak-bayar">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tb-title">
+        <div class="modal-head">
+            <div><h3 id="tb-title">Tolak bukti pembayaran</h3><p>Penghuni akan melihat alasan ini dan diminta kirim ulang.</p></div>
+            <button class="modal-x" type="button" data-close aria-label="Tutup"><?= icon('x', 16) ?></button>
+        </div>
+        <form id="tolak-bayar-form" novalidate>
+            <div class="field"><label for="tb-alasan">Alasan penolakan</label>
+                <textarea class="textarea" id="tb-alasan" name="alasan" placeholder="Contoh: nominal transfer tidak sesuai / foto buram" required></textarea>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" type="button" data-close>Batal</button>
+                <button class="btn btn-danger" type="submit">Tolak Bukti</button>
+            </div>
+        </form>
+    </div>
+</div>

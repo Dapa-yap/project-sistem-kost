@@ -6,7 +6,7 @@ api_guard('admin');
 api_run(function () {
     switch (post('aksi')) {
         case 'verifikasi_bayar':
-            verifikasi_bayar(post('id'), post('status'));
+            verifikasi_bayar(post('id'), post('status'), post('catatan'));
             return [];
         case 'ubah_aduan':
             ubah_aduan(post('id'), post('status'), post('catatan'));

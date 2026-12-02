@@ -105,6 +105,9 @@
                 '<div><span>Jatuh tempo</span><strong>' + KK.fmtDate(d.jatuh_tempo) + '</strong></div>' +
                 '<div><span>Jumlah</span><strong>' + KK.rupiah(d.jumlah) + '</strong></div>' +
                 '<div><span>Status</span><strong>' + KK.badge('bayar', d.status) + '</strong></div>';   // <-- titik koma, bukan +
+                if (d.status === 'ditolak' && d.catatan_tolak) {
+    $('#mdt-info').innerHTML += '<div><span>Alasan ditolak</span><strong>' + KK.esc(d.catatan_tolak) + '</strong></div>';
+}
             KK.openModal('modal-detail');
         }
         

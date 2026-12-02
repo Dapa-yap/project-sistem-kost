@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS pembayaran (
     bukti_pembayaran  VARCHAR(255)
 );
 ALTER TABLE pembayaran ADD COLUMN IF NOT EXISTS tanggal_bayar TIMESTAMP;
+ALTER TABLE pembayaran ADD COLUMN IF NOT EXISTS catatan_tolak TEXT;
 
 CREATE TABLE IF NOT EXISTS pengaduan (
     id                  SERIAL PRIMARY KEY,

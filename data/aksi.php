@@ -129,7 +129,7 @@ function ganti_password($username, $lama, $baru) {
 }
 
 /* =====================================================================
-   PENGELOLA: PENGHUNI
+   PENGELOLA: PENGHUNI Tambah penghuni
    ===================================================================== */
 function tambah_penghuni($nama, $hp, $username, $password, $nomor, $tgl) {
     $nama = trim($nama); $username = trim($username); $hp = trim($hp);
@@ -156,7 +156,7 @@ function tambah_penghuni($nama, $hp, $username, $password, $nomor, $tgl) {
         return (int) $u['id'];
     });
 }
-
+//Keluarkan penghuni
 function keluarkan_penghuni($nomor, $tgl, $kondisi) {
     if (!valid_tanggal($tgl)) gagal('Tanggal keluar tidak valid.');
     if (!in_array($kondisi, ['baik', 'perbaikan'], true)) gagal('Kondisi kamar tidak valid.');
@@ -171,7 +171,7 @@ function keluarkan_penghuni($nomor, $tgl, $kondisi) {
 }
 
 /* =====================================================================
-   PENGELOLA: KAMAR
+   PENGELOLA: KAMAR ubah kamar
    ===================================================================== */
 function ubah_kamar($nomor, $tipe, $ukuran, $status, $harga, array $fasilitas, $foto = null, $foto2 = null) {
     $ukuran = trim($ukuran);
@@ -224,14 +224,16 @@ function ubah_kamar($nomor, $tipe, $ukuran, $status, $harga, array $fasilitas, $
 /* =====================================================================
    PENGELOLA: PEMBAYARAN, PENGADUAN, BOOKING, KUNJUNGAN
    ===================================================================== */
-function verifikasi_bayar($id, $status) {
+function verifikasi_bayar($id, $status, $catatan = '') {
     if (!in_array($status, ['lunas', 'ditolak'], true)) gagal('Status tidak valid.');
+    $catatan = trim((string) $catatan);
+    if ($status === 'ditolak' && $catatan === '') gagal('Alasan penolakan wajib diisi.');
     $p = db_one('SELECT status::text AS s FROM pembayaran WHERE id = ?', [(int) $id]);
     if (!$p) gagal('Tagihan tidak ditemukan.');
     if (norm_status($p['s']) !== 'menunggu') gagal('Tagihan ini tidak sedang menunggu verifikasi.');
-    db_exec('UPDATE pembayaran SET status = ? WHERE id = ?', [db_enum_value('pembayaran', 'status', $status), (int) $id]);
+    db_exec('UPDATE pembayaran SET status = ?, catatan_tolak = ? WHERE id = ?',
+        [db_enum_value('pembayaran', 'status', $status), $status === 'ditolak' ? $catatan : null, (int) $id]);
 }
-
 function ubah_aduan($id, $status, $catatan) {
     if (!in_array($status, ['diajukan', 'diproses', 'selesai'], true)) gagal('Status tidak valid.');
     if (!db_one('SELECT 1 FROM pengaduan WHERE id = ?', [(int) $id])) gagal('Pengaduan tidak ditemukan.');
@@ -324,8 +326,8 @@ function kirim_bukti($userId, $pembayaranId, $file) {
     if (!in_array(norm_status($p['s']), ['belum', 'terlambat', 'ditolak'], true)) gagal('Tagihan ini tidak bisa diberi bukti lagi.');
     $nama = simpan_upload($file, 'bukti');
     if (!$nama) gagal('Pilih foto bukti pembayaran dulu.');
-    db_exec('UPDATE pembayaran SET status = ?, bukti_pembayaran = ?, tanggal_bayar = NOW() WHERE id = ?',
-        [db_enum_value('pembayaran', 'status', 'menunggu'), $nama, $p['id']]);
+    db_exec('UPDATE pembayaran SET status = ?, bukti_pembayaran = ?, tanggal_bayar = NOW(), catatan_tolak = NULL WHERE id = ?',
+    [db_enum_value('pembayaran', 'status', 'menunggu'), $nama, $p['id']]);
     return $nama;
 }
 

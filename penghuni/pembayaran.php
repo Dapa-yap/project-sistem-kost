@@ -64,7 +64,11 @@ include ROOT_PATH . '/header/header.php';
                                 <td data-label="Tgl. Tagihan" class="nowrap"><?= e(tgl($t['tgl_tagihan'])) ?></td>
                                 <td data-label="Jatuh Tempo" class="nowrap"><?= e(tgl($t['jatuh_tempo'])) ?></td>
                                 <td data-label="Jumlah" class="nowrap"><?= e(rupiah($t['jumlah'])) ?></td>
-                                <td data-label="Status" class="col-status"><?= status_badge('bayar', $t['status']) ?></td>
+                                <td data-label="Status" class="col-status"><?= status_badge('bayar', $t['status']) ?>
+    <?php if ($t['status'] === 'ditolak' && !empty($t['catatan_tolak'])): ?>
+        <div class="pay-note">Alasan ditolak: <?= e($t['catatan_tolak']) ?></div>
+    <?php endif; ?>
+</td>
                                 <td data-label="Bukti" class="bukti"><?= $t['bukti'] ? '<a class="file" data-act="detail" href="' . e(url('api/berkas.php?f=' . urlencode($t['bukti']))) . '">Lihat foto</a>' : '—' ?></td>
                                 <td data-label="Aksi" class="col-aksi"><div class="actions">
                                     <?php if (in_array($t['status'], ['belum', 'terlambat', 'ditolak'], true)): ?>

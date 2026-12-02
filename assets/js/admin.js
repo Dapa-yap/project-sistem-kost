@@ -62,12 +62,12 @@
             KK.openModal('modal-verif');
         }
 
-        function setPay(id, status) {
-            return KK.api('admin', 'verifikasi_bayar', { id: id, status: status }).then(function () {
-                byId(pay, id).status = status;
-                refreshPay();
-            });
-        }
+        function setPay(id, status, catatan) {
+    return KK.api('admin', 'verifikasi_bayar', { id: id, status: status, catatan: catatan || '' }).then(function () {
+        byId(pay, id).status = status;
+        refreshPay();
+    });
+}
 
         function refreshPay() {
             // dashboard
@@ -136,19 +136,19 @@
         });
 
         $('#mv-tolak').addEventListener('click', function () {
-            var p = byId(pay, currentId);
-            KK.confirm({
-                type: 'danger', title: 'Tolak bukti pembayaran?',
-                text: 'Penghuni ' + p.nama + ' akan diminta mengirim ulang bukti transfer.',
-                okText: 'Ya, Tolak', okClass: 'btn-danger',
-                onOk: function () {
-                    setPay(currentId, 'ditolak').then(function () {
-                        KK.closeModal('modal-verif');
-                        KK.toast('Bukti ditolak. Penghuni diminta mengirim ulang.');
-                    }).catch(fail);
-                }
-            });
-        });
+    $('#tb-alasan').value = '';
+    KK.closeModal('modal-verif');
+    KK.openModal('modal-tolak-bayar');
+});
+
+$('#tolak-bayar-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!KK.validate(e.target)) return;
+    setPay(currentId, 'ditolak', $('#tb-alasan').value.trim()).then(function () {
+        KK.closeModal('modal-tolak-bayar');
+        KK.toast('Bukti ditolak. Penghuni diminta mengirim ulang.');
+    }).catch(fail);
+});
     }
 
     /* =====================================================
