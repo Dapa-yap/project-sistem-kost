@@ -149,16 +149,17 @@ DECLARE
     v_booking integer;
     v_kamar   integer;
 BEGIN
-    -- 1) lepas kamar yang ditahan booking dikonfirmasi yang sudah lewat batas (dan belum dihuni)
-    EXECUTE format(
-        $q$UPDATE kamar SET status = %L
-           WHERE userid IS NULL
-             AND lower(status::text) IN ('booking', 'dibooking', 'terbooking')
-             AND id IN (SELECT b.kamarid FROM booking b
-                        WHERE b.batas_waktu < $1
-                          AND lower(b.status::text) IN ('dikonfirmasi', 'disetujui', 'ditahan'))$q$,
-        p_kosong) USING p_hari;
-    GET DIAGNOSTICS v_kamar = ROW_COUNT;
+   -- 1) lepas kamar berstatus booking yang tidak lagi ditahan booking aktif
+EXECUTE format(
+    $q$UPDATE kamar SET status = %L
+       WHERE userid IS NULL
+         AND lower(status::text) IN ('booking', 'dibooking', 'terbooking')
+         AND NOT EXISTS (SELECT 1 FROM booking b
+                         WHERE b.kamarid = kamar.id
+                           AND b.batas_waktu >= $1
+                           AND lower(b.status::text) IN ('dikonfirmasi', 'disetujui', 'ditahan'))$q$,
+    p_kosong) USING p_hari;
+GET DIAGNOSTICS v_kamar = ROW_COUNT;
 
     -- 2) booking menunggu / dikonfirmasi yang lewat batas -> kedaluwarsa
     EXECUTE format(
