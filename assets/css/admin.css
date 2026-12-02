@@ -125,7 +125,4 @@
 .stat .stat-note { color: rgba(255, 255, 255, .92); }
 .stat .stat-value { color: #fff; }
 /* Thumbnail bukti di tabel pembayaran */
-.pay-thumb { width: 52px; height: 40px; padding: 0; border: 1px solid #d5dcef; border-radius: 6px; overflow: hidden; background: #f4f7fe; cursor: pointer; display: block; }
-.pay-thumb:hover { border-color: var(--navy); }
-.pay-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pay-thumb-empty { color: var(--muted); }

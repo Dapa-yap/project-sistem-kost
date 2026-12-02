@@ -39,9 +39,7 @@ include ROOT_PATH . '/header/header.php';
                             <td data-label="Jatuh Tempo" class="nowrap"><?= e(tgl($p['jatuh_tempo'])) ?></td>
                             <td data-label="Bukti">
                                 <?php if (!empty($p['bukti'])): ?>
-                                    <button type="button" class="pay-thumb" data-act="lihat-bukti" title="Klik untuk verifikasi">
-                                        <img src="<?= e(url('api/berkas.php?f=' . rawurlencode($p['bukti']))) ?>" alt="Bukti transfer <?= e($p['nama']) ?>">
-                                    </button>
+                                    <button type="button" class="btn btn-outline btn-sm" data-act="lihat-bukti">Lihat bukti</button>
                                 <?php else: ?>
                                     <span class="pay-thumb-empty">-</span>
                                 <?php endif; ?>
