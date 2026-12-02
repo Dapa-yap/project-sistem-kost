@@ -709,7 +709,7 @@ button {
         content: none;
     }
     .table-stack .actions {            /* BARU */
-        flex-wrap: wrap;
+       lex-wrap: wrap;
         justify-content: flex-end;
     }
 } 

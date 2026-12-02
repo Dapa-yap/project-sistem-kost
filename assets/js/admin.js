@@ -43,7 +43,7 @@
        ===================================================== */
     function initPayment() {
         var pay = DATA.pembayaran || [];
-        var currentId = null, selectedId = null;
+        var currentId = null;
 
         function openVerif(id) {
             var p = byId(pay, id);
@@ -92,7 +92,6 @@
                     $('.col-status', tr).innerHTML = KK.badge('bayar', p.status);
                 });
                 refilter('.chips[data-filter-target="#pay-body"]');
-                if (selectedId) renderPanel(selectedId);
             }
         }
 
@@ -114,18 +113,12 @@
         }
 
         document.addEventListener('click', function (e) {
-            var v = e.target.closest('[data-act="verifikasi"]');
-            if (v) { openVerif(v.closest('tr').dataset.pay); return; }
+    var v = e.target.closest('[data-act="verifikasi"]');
+    if (v) { openVerif(v.closest('tr').dataset.pay); return; }
 
-            var row = e.target.closest('#pay-body tr[data-pay]');
-            if (row) { renderPanel(row.dataset.pay); return; }
-
-            if (e.target.closest('#pay-detail')) {
-                var p = byId(pay, selectedId);
-                if (!p.bukti) { KK.toast('Penghuni belum mengirim bukti pembayaran'); return; }
-                openVerif(selectedId);
-            }
-        });
+    var t = e.target.closest('[data-act="lihat-bukti"]');
+    if (t) openVerif(t.closest('tr').dataset.pay);
+});
 
         $('#mv-terima').addEventListener('click', function () {
             var p = byId(pay, currentId);
