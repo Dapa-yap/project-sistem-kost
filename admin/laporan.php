@@ -18,6 +18,7 @@ for ($i = 0; $i < 12; $i++) {
 if (!isset($opsiBulan[$bulan])) $opsiBulan[$bulan] = periode_label($bulan . '-01');
 
 $L     = get_laporan_keuangan($bulan);
+$opsiTahun = get_tahun_laporan();
 $maks  = max(1, max($L['tren']['nilai']));
 $jt    = fn($n) => number_format($n / 1000000, 1, ',', '.') . ' jt';
 
@@ -31,13 +32,26 @@ include ROOT_PATH . '/header/header.php';
 
     <section class="page-body" style="padding-top:28px"><div class="container">
 
-        <form method="get" class="laporan-tools" style="margin-bottom:20px">
-    <select name="bulan" class="select" onchange="this.form.submit()">
-        <?php foreach ($opsiBulan as $val => $lbl): ?>
-            <option value="<?= e($val) ?>" <?= $val === $bulan ? 'selected' : '' ?>><?= e($lbl) ?></option>
-        <?php endforeach; ?>
-    </select>
-        </form>
+                <div class="laporan-aksi" style="display:flex;gap:12px 24px;flex-wrap:wrap;margin-bottom:20px">
+            <form method="get" class="laporan-tools">
+                <select name="bulan" class="select" onchange="this.form.submit()">
+                    <?php foreach ($opsiBulan as $val => $lbl): ?>
+                        <option value="<?= e($val) ?>" <?= $val === $bulan ? 'selected' : '' ?>><?= e($lbl) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <a class="btn btn-outline" href="<?= e(url('admin/laporan-pdf.php?jenis=bulan&bulan=' . $bulan)) ?>">Unduh PDF Bulan Ini</a>
+            </form>
+
+            <form method="get" action="<?= e(url('admin/laporan-pdf.php')) ?>" class="laporan-tools">
+                <input type="hidden" name="jenis" value="tahun">
+                <select name="tahun" class="select">
+                    <?php foreach ($opsiTahun as $th): ?>
+                        <option value="<?= (int) $th ?>" <?= $th === (int) substr($bulan, 0, 4) ? 'selected' : '' ?>><?= (int) $th ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit" class="btn btn-outline">Unduh PDF Setahun</button>
+            </form>
+        </div>
 
         <div class="stats cols-3">
             <div class="stat"><div class="stat-label">Uang Masuk (Lunas)</div><div class="stat-value is-money"><?= e(rupiah($L['diterima'])) ?></div><div class="stat-note"><?= (int) $L['hitung']['lunas'] ?> tagihan</div></div>

@@ -421,6 +421,46 @@ function get_laporan_keuangan($bulan) {
         'tren'         => ['label' => $label, 'nilai' => $nilai],
     ];
 }
+/* Laporan setahun (dipakai untuk unduh PDF tahunan). Tidak ada tabel/kolom baru,
+   hanya membaca v_pembayaran_detail lalu dijumlah per bulan. */
+function get_laporan_tahunan($tahun) {
+    $tahun = (int) $tahun;
+    $rows  = db_rows("SELECT to_char(tanggal_tagihan, 'MM') AS bln, jumlah, status
+                      FROM v_pembayaran_detail
+                      WHERE EXTRACT(YEAR FROM tanggal_tagihan) = ?", [$tahun]);
+
+    $nama = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $bulan = [];
+    for ($m = 1; $m <= 12; $m++) {
+        $bulan[$m] = ['label' => $nama[$m], 'jumlah_tagihan' => 0, 'total' => 0, 'diterima' => 0, 'tunggakan' => 0, 'lunas' => 0, 'terlambat' => 0];
+    }
+    foreach ($rows as $r) {
+        $m   = (int) $r['bln'];
+        $s   = norm_status($r['status']);
+        $jml = (int) $r['jumlah'];
+        $bulan[$m]['jumlah_tagihan']++;
+        $bulan[$m]['total'] += $jml;
+        if ($s === 'lunas')     { $bulan[$m]['diterima']  += $jml; $bulan[$m]['lunas']++; }
+        if ($s === 'terlambat') { $bulan[$m]['tunggakan'] += $jml; $bulan[$m]['terlambat']++; }
+    }
+
+    $sum = ['jumlah_tagihan' => 0, 'total' => 0, 'diterima' => 0, 'tunggakan' => 0, 'lunas' => 0, 'terlambat' => 0];
+    foreach ($bulan as $b) foreach ($sum as $k => $_) $sum[$k] += $b[$k];
+    $sum['persen'] = $sum['total'] ? (int) round($sum['diterima'] / $sum['total'] * 100) : 0;
+
+    return ['tahun' => $tahun, 'bulan' => $bulan, 'sum' => $sum];
+}
+
+/* Daftar tahun yang punya tagihan (untuk dropdown), tahun ini selalu ada. */
+function get_tahun_laporan() {
+    $th = [(int) date('Y')];
+    foreach (db_rows("SELECT DISTINCT EXTRACT(YEAR FROM tanggal_tagihan)::int AS th FROM v_pembayaran_detail") as $r) {
+        $th[] = (int) $r['th'];
+    }
+    $th = array_unique($th);
+    rsort($th);
+    return $th;
+}
 
 /* ---------- Pengaduan ---------- */
 function get_pengaduan_penghuni() {

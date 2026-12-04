@@ -8,7 +8,7 @@ $host    = getenv('DB_HOST') ?: 'localhost';
 $port    = getenv('DB_PORT') ?: '5432';
 $db      = getenv('DB_NAME') ?: 'db_pbl';
 $user    = getenv('DB_USER') ?: 'postgres';
-$pass    = getenv('DB_PASS') ?: 'isi sendiri boskuh';
+$pass    = getenv('DB_PASS') ?: 'postgres';
 
 try {
     $pdo = new PDO("pgsql:host=$host;port=$port;dbname=$db;", $user, $pass, [
