@@ -5,6 +5,7 @@ $menu = [
     'dashboard'  => ['Dashboard',  'penghuni/dashboard.php'],
     'pembayaran' => ['Pembayaran', 'penghuni/pembayaran.php'],
     'pengaduan'  => ['Pengaduan',  'penghuni/pengaduan.php'],
+    'profil'     => ['Profil',     'penghuni/profil.php'],
 ];
 $u = current_user();
 $badge = get_badge_penghuni();

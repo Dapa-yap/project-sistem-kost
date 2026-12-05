@@ -118,14 +118,20 @@ function simpan_upload($file, $prefix) {
 /* =====================================================================
    AKUN
    ===================================================================== */
-function ganti_password($username, $lama, $baru) {
+function ganti_password_saya($uid, $lama, $baru) {
     if (strlen($baru) < 8) gagal('Kata sandi baru minimal 8 karakter.');
-    $r = db_one('SELECT id, password, COALESCE(aktif, TRUE) AS aktif FROM "user" WHERE lower(username) = lower(?)', [$username]);
+    $r = db_one('SELECT password FROM "user" WHERE id = ?', [$uid]);
     $stored = (string) ($r['password'] ?? '');
     $hashed = (password_get_info($stored)['algo'] ?? null) !== null;
-    $ok = $r && $r['aktif'] && ($hashed ? password_verify($lama, $stored) : hash_equals($stored, $lama));
-    if (!$ok) gagal('Username atau kata sandi lama salah.');
-    db_exec('UPDATE "user" SET password = ? WHERE id = ?', [password_hash($baru, PASSWORD_DEFAULT), $r['id']]);
+    $ok = $r && ($hashed ? password_verify($lama, $stored) : hash_equals($stored, $lama));
+    if (!$ok) gagal('Kata sandi lama salah.');
+    db_exec('UPDATE "user" SET password = ? WHERE id = ?', [password_hash($baru, PASSWORD_DEFAULT), $uid]);
+}
+
+function ganti_hp_saya($uid, $hp) {
+    $hp = trim($hp);
+    if (!valid_hp($hp)) gagal('Nomor HP tidak valid.');
+    db_exec('UPDATE "user" SET no_hp = ? WHERE id = ?', [$hp, $uid]);
 }
 
 /* =====================================================================

@@ -36,6 +36,28 @@
         });
     }
 
+        /* ---------- Dashboard: akun (ganti WA & kata sandi) ---------- */
+    function initAkun() {
+        var hpForm = $('#hp-form');
+        if (hpForm) hpForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!KK.validate(hpForm)) return;
+            KK.api('penghuni', 'ganti_hp', { hp: new FormData(hpForm).get('hp') }).then(function () {
+                KK.reloadWith({ title: 'Nomor diperbarui', text: 'Nomor WhatsApp Anda sudah diganti.' });
+            }).catch(fail);
+        });
+
+        var pwForm = $('#pw-form');
+        if (pwForm) pwForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!KK.validate(pwForm)) return;
+            var f = new FormData(pwForm);
+            if (f.get('baru') !== f.get('ulang')) { KK.toast('Kata sandi baru dan pengulangannya tidak sama', 'error'); return; }
+            KK.api('penghuni', 'ganti_password', { lama: f.get('lama'), baru: f.get('baru') }).then(function () {
+                KK.reloadWith({ title: 'Kata sandi diganti', text: 'Gunakan kata sandi baru saat login berikutnya.' });
+            }).catch(fail);
+        });
+    }
     /* ---------- Pembayaran ---------- */
     function initPembayaran() {
         var body = $('#pay-body');
@@ -180,8 +202,9 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        if (page === 'penghuni-dashboard') initDashboard();
-        if (page === 'penghuni-pembayaran') initPembayaran();
-        if (page === 'penghuni-pengaduan') initPengaduan();
+        if (page === 'penghuni-dashboard') { initDashboard(); }
+        if (page === 'penghuni-profil') { initAkun(); }
+        if (page === 'penghuni-pembayaran') { initPembayaran(); }
+        if (page === 'penghuni-pengaduan') { initPengaduan(); }
     });
 })();

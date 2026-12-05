@@ -8,6 +8,12 @@ api_run(function () use ($u) {
         case 'ajukan_pindah':
             ajukan_pindah($u['id'], post('tujuan'), post('tgl'), post('alasan'));
             return [];
+        case 'ganti_password':
+            ganti_password_saya($u['id'], post('lama'), post('baru'));
+            return [];
+        case 'ganti_hp':
+            ganti_hp_saya($u['id'], post('hp'));
+            return [];
         case 'kirim_bukti':
             $nama = kirim_bukti($u['id'], post('id'), $_FILES['bukti'] ?? null);
             return ['bukti' => $nama];
