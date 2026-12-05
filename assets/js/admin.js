@@ -92,6 +92,21 @@
                     $('.col-status', tr).innerHTML = KK.badge('bayar', p.status);
                 });
                 refilter('.chips[data-filter-target="#pay-body"]');
+
+                // kotak ringkasan ikut diperbarui tanpa reload
+                var cnt = { lunas: 0, menunggu: 0, belum: 0, terlambat: 0 }, tunggakan = 0;
+                pay.forEach(function (p) {
+                    var k = p.status === 'ditolak' ? 'belum' : p.status;
+                    if (cnt[k] !== undefined) cnt[k]++;
+                    if (p.status === 'terlambat') tunggakan += +p.jumlah || 0;
+                });
+                var setTxt = function (id, v) { var el = $(id); if (el) el.textContent = v; };
+                setTxt('#ps-lunas', cnt.lunas);
+                setTxt('#ps-total', pay.length);
+                setTxt('#ps-menunggu', cnt.menunggu);
+                setTxt('#ps-belum', cnt.belum);
+                setTxt('#ps-terlambat', cnt.terlambat);
+                setTxt('#ps-tunggakan', KK.rupiah(tunggakan));
             }
         }
 

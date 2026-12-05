@@ -6,6 +6,16 @@ $role = 'admin'; $pageTitle = 'Pembayaran'; $pageId = 'admin-pembayaran'; $activ
 $pay = get_pembayaran_admin();
 $pageData = ['pembayaran' => $pay];
 
+// hitungan untuk kotak ringkasan: ditolak dihitung sebagai belum dibayar, terlambat punya kotak sendiri
+$hit = ['lunas' => 0, 'menunggu' => 0, 'belum' => 0, 'terlambat' => 0];
+$tunggakan = 0;
+foreach ($pay as $p) {
+    $k = $p['status'] === 'ditolak' ? 'belum' : $p['status'];
+    if (isset($hit[$k])) $hit[$k]++;
+    if ($p['status'] === 'terlambat') $tunggakan += (int) $p['jumlah'];
+}
+$total  = count($pay);
+
 include ROOT_PATH . '/header/header.php';
 ?>
 <main>
@@ -14,6 +24,29 @@ include ROOT_PATH . '/header/header.php';
     </div></section>
 
     <section class="page-body" style="padding-top:28px"><div class="container">
+
+        <div class="stats cols-4">
+            <div class="stat">
+                <div class="stat-label">Lunas</div>
+                <div class="stat-value" id="ps-lunas"><?= (int) $hit['lunas'] ?></div>
+                <div class="stat-note">dari <span id="ps-total"><?= (int) $total ?></span> tagihan</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Menunggu</div>
+                <div class="stat-value" id="ps-menunggu"><?= (int) $hit['menunggu'] ?></div>
+                <div class="stat-note">Perlu diverifikasi</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Belum Dibayar</div>
+                <div class="stat-value" id="ps-belum"><?= (int) $hit['belum'] ?></div>
+                <div class="stat-note">Belum jatuh tempo / ditolak</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Terlambat</div>
+                <div class="stat-value" id="ps-terlambat"><?= (int) $hit['terlambat'] ?></div>
+                <div class="stat-note">Tunggakan <span id="ps-tunggakan"><?= e(rupiah($tunggakan)) ?></span></div>
+            </div>
+        </div>
 
         <div class="chips chip-row" data-filter-target="#pay-body" data-filter-attr="status">
             <button class="chip active" data-filter="all">Semua</button>
