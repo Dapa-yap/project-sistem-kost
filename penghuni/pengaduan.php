@@ -8,6 +8,12 @@ $user = current_user();
 $riwayat = get_pengaduan_penghuni();
 usort($riwayat, fn($a, $b) => strcmp($b['tgl'], $a['tgl']));
 
+// hitungan per status untuk kotak ringkasan
+$hitung = ['diajukan' => 0, 'diproses' => 0, 'selesai' => 0];
+foreach ($riwayat as $a) {
+    if (isset($hitung[$a['status']])) $hitung[$a['status']]++;
+}
+
 include ROOT_PATH . '/header/header.php';
 ?>
 <main>
@@ -19,6 +25,26 @@ include ROOT_PATH . '/header/header.php';
     </section>
 
     <section class="page-body" style="padding-top: 28px;">
+        <div class="container">
+            <div class="stats cols-3">
+                <div class="stat">
+                    <div class="stat-label">Diajukan</div>
+                    <div class="stat-value"><?= (int) $hitung['diajukan'] ?></div>
+                    <div class="stat-note">Menunggu ditinjau</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Diproses</div>
+                    <div class="stat-value"><?= (int) $hitung['diproses'] ?></div>
+                    <div class="stat-note">Sedang diperbaiki</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Selesai</div>
+                    <div class="stat-value"><?= (int) $hitung['selesai'] ?></div>
+                    <div class="stat-note">Sudah diperbaiki</div>
+                </div>
+            </div>
+        </div>
+
         <div class="container aduan-grid">
             <div class="card">
                 <h2 style="margin-bottom:16px">Buat Pengaduan</h2>

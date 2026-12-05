@@ -113,3 +113,15 @@ a.user-dropdown-link.active { background: var(--navy-soft); color: var(--navy); 
     .profil-body { padding: 8px 18px 6px; }
     .profil-foot { padding: 14px 18px 18px; }
 }
+
+/* ---------- Kotak ringkasan: biru yang sama dengan sisi pengelola ---------- */
+:root {
+    --gradasi-biru: linear-gradient(135deg, #243B78 0%, #34539B 55%, #4568B2 100%);
+}
+.stat {
+    background: var(--gradasi-biru);
+    border-color: transparent;
+}
+.stat .stat-label,
+.stat .stat-note { color: rgba(255, 255, 255, .92); }
+.stat .stat-value { color: #fff; }
