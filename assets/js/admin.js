@@ -443,6 +443,29 @@ $('#tolak-bayar-form').addEventListener('submit', function (e) {
             }
         });
 
+        // Info foto yang sudah tersimpan di bawah kolom upload (input file tidak bisa diisi lewat kode)
+        function tampilFoto(inputSel, kolom) {
+            var box = $(inputSel + '-now');
+            var input = $(inputSel);
+            var f = input.files && input.files[0];
+            var nama = K[selected] && K[selected][kolom];
+            if (f) {
+                box.className = 'foto-now is-new';
+                box.innerHTML = '<img src="' + KK.esc(URL.createObjectURL(f)) + '" alt="Foto baru">' +
+                    '<div><strong>Foto baru dipilih</strong><span>' + KK.esc(f.name) + '</span><small>Belum disimpan. Klik Simpan Perubahan.</small></div>';
+            } else if (nama) {
+                var src = KK.url('uploads/' + nama);
+                box.className = 'foto-now has-foto';
+                box.innerHTML = '<a href="' + KK.esc(src) + '" data-zoom title="Klik untuk memperbesar"><img src="' + KK.esc(src) + '" alt="Foto saat ini"></a>' +
+                    '<div><strong>Foto sudah diunggah</strong><span>' + KK.esc(nama) + '</span><small>Pilih file hanya jika ingin menggantinya.</small></div>';
+            } else {
+                box.className = 'foto-now is-empty';
+                box.innerHTML = '<div><strong>Belum ada foto</strong></div>';
+            }
+        }
+        $('#u-foto').addEventListener('change', function () { tampilFoto('#u-foto', 'foto'); });
+        $('#u-foto2').addEventListener('change', function () { tampilFoto('#u-foto2', 'foto2'); });
+
         $('#kp-ubah').addEventListener('click', function () {
             var k = K[selected];
             $('#mu-title').textContent = 'Ubah data kamar ' + k.id;
@@ -455,6 +478,8 @@ $('#tolak-bayar-form').addEventListener('submit', function (e) {
             $$('#u-fasilitas input').forEach(function (cb) { cb.checked = k.fasilitas.indexOf(cb.value) !== -1; });
             $('#u-foto').value = '';
             $('#u-foto2').value = '';
+            tampilFoto('#u-foto', 'foto');
+            tampilFoto('#u-foto2', 'foto2');
             KK.openModal('modal-ubah');
         });
 
