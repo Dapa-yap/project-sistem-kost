@@ -337,6 +337,19 @@ function kirim_bukti($userId, $pembayaranId, $file) {
     return $nama;
 }
 
+/** Bayar semua tagihan terlambat sekaligus: satu foto bukti dipakai untuk semua tagihan terlambat milik penghuni. */
+function kirim_bukti_semua($userId, $file) {
+    $telat = db_enum_value('pembayaran', 'status', 'terlambat');
+    $ada = db_one('SELECT COUNT(*) AS n FROM pembayaran WHERE userid = ? AND status::text = ?', [$userId, $telat]);
+    if ((int) ($ada['n'] ?? 0) === 0) gagal('Tidak ada tagihan terlambat.');
+    $nama = simpan_upload($file, 'bukti');
+    if (!$nama) gagal('Pilih foto bukti pembayaran dulu.');
+    $jumlah = db_exec('UPDATE pembayaran SET status = ?, bukti_pembayaran = ?, tanggal_bayar = NOW(), catatan_tolak = NULL
+                       WHERE userid = ? AND status::text = ?',
+        [db_enum_value('pembayaran', 'status', 'menunggu'), $nama, $userId, $telat]);
+    return ['bukti' => $nama, 'jumlah' => $jumlah];
+}
+
 function buat_aduan($userId, $deskripsi, $file) {
     $deskripsi = trim((string) $deskripsi);
     if (mb_strlen($deskripsi) < 10) gagal('Deskripsi minimal 10 karakter.');

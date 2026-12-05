@@ -125,3 +125,35 @@ a.user-dropdown-link.active { background: var(--navy-soft); color: var(--navy); 
 .stat .stat-label,
 .stat .stat-note { color: rgba(255, 255, 255, .92); }
 .stat .stat-value { color: #fff; }
+
+/* ---------- Banner tagihan terlambat (sisi penghuni) ---------- */
+.late-banner {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--red-soft); color: #991b1b;
+    border: 1px solid #fca5a5; border-left: 5px solid var(--red);
+    border-radius: 14px; padding: 14px 18px; margin-bottom: 20px;
+}
+.late-banner.hidden { display: none; }
+.late-banner-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--red); }
+.late-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.late-banner-text strong { font-size: 15px; }
+.late-banner-text span { font-size: 13px; }
+.late-banner-btn { flex: none; background: var(--red); color: #fff; border: 0; font-weight: 700; }
+.late-banner-btn:hover { background: #b91c1c; }
+@media (max-width: 560px) {
+    .late-banner { flex-wrap: wrap; }
+    .late-banner-btn { width: 100%; }
+}
+
+/* ---------- Pilihan cara bayar tagihan terlambat ---------- */
+.pay-choice { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 18px; }
+.pay-choice-item {
+    display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.pay-choice-item:hover, .pay-choice-item:focus-visible { border-color: var(--navy); background: var(--navy-soft); outline: none; }
+.pay-choice-item strong { font-size: 15px; color: var(--navy); }
+.pay-choice-item span { font-size: 13px; color: var(--muted); }
+.pay-choice-item span b { color: var(--ink, inherit); font-weight: 700; }
+.pay-choice-item em { font-style: normal; font-weight: 800; font-size: 18px; color: var(--navy); margin-top: 2px; }

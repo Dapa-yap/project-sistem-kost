@@ -17,6 +17,8 @@ api_run(function () use ($u) {
         case 'kirim_bukti':
             $nama = kirim_bukti($u['id'], post('id'), $_FILES['bukti'] ?? null);
             return ['bukti' => $nama];
+        case 'kirim_bukti_semua':
+            return kirim_bukti_semua($u['id'], $_FILES['bukti'] ?? null);
         case 'buat_aduan':
             buat_aduan($u['id'], post('deskripsi'), $_FILES['foto'] ?? null);
             return [];

@@ -62,6 +62,7 @@
     function initPembayaran() {
         var body = $('#pay-body');
         var current = null; // <tr> yang sedang diproses
+        var modeSemua = false; // true = bayar semua tagihan terlambat sekaligus
 
         function rowData(tr) { return JSON.parse(tr.getAttribute('data-row')); }
         function saveRow(tr, d) { tr.setAttribute('data-row', JSON.stringify(d)); }
@@ -72,6 +73,21 @@
             var aktif = rows.filter(function (r) { return BISA_BAYAR.indexOf(r.status) !== -1; }).pop();   // tagihan tertua yang belum beres
             $('#stat-lunas').textContent = KK.rupiah(lunas.reduce(function (a, r) { return a + r.jumlah; }, 0));
             $('#stat-lunas-note').textContent = lunas.length + ' pembayaran lunas';
+
+            // banner tagihan terlambat
+            var today = new Date(new Date().toDateString());
+            var telat = rows.filter(function (r) { return r.status === 'terlambat'; });   // urut terbaru -> terlama
+            var banner = $('#late-banner');
+            if (banner) {
+                banner.classList.toggle('hidden', !telat.length);
+                if (telat.length) {
+                    var q = telat[telat.length - 1].jatuh_tempo.split('-');
+                    var hari = Math.max(0, Math.floor((today - new Date(+q[0], +q[1] - 1, +q[2])) / 86400000));
+                    $('#late-banner-title').textContent = 'Anda memiliki ' + telat.length + ' tagihan terlambat';
+                    $('#late-banner-sub').textContent = 'Total ' + KK.rupiah(telat.reduce(function (a, r) { return a + r.jumlah; }, 0)) +
+                        ' · terlambat paling lama ' + hari + ' hari. Segera lunasi dan unggah bukti pembayaran.';
+                }
+            }
             if (aktif) {
                 $('#stat-aktif').textContent = KK.rupiah(aktif.jumlah);
                 $('#stat-aktif-note').textContent = 'Periode ' + aktif.periode;
@@ -97,21 +113,37 @@
             KK.applyChipFilter($('.chips[data-filter-target="#pay-body"]'));
         }
 
+        // semua baris terlambat, urut terbaru -> terlama (terlama = elemen terakhir)
+        function barisTelat() { return $$('tr[data-row]', body).filter(function (r) { return r.dataset.status === 'terlambat'; }); }
+        function totalTelat() { return barisTelat().reduce(function (a, r) { return a + rowData(r).jumlah; }, 0); }
+
         function openBayar(tr) {
             current = tr;
             var d = rowData(tr);
-            $('#mrk-title').textContent = 'Bayar tagihan ' + d.periode;
-            $('#mrk-total').textContent = KK.rupiah(d.jumlah);
-            $('#mrk-tempo').textContent = KK.fmtDate(d.jatuh_tempo);
+            if (modeSemua) {
+                $('#mrk-title').textContent = 'Bayar semua tagihan terlambat';
+                $('#mrk-total').textContent = KK.rupiah(totalTelat());
+                $('#mrk-tempo').textContent = 'Sekarang (' + barisTelat().length + ' tagihan terlambat)';
+            } else {
+                $('#mrk-title').textContent = 'Bayar tagihan ' + d.periode;
+                $('#mrk-total').textContent = KK.rupiah(d.jumlah);
+                $('#mrk-tempo').textContent = KK.fmtDate(d.jatuh_tempo);
+            }
             KK.openModal('modal-rekening');
         }
 
         function openBukti(tr) {
             current = tr;
             var d = rowData(tr);
-            $('#mbk-title').textContent = 'Bayar tagihan ' + d.periode;
-            $('#mbk-jumlah').textContent = KK.rupiah(d.jumlah);
-            $('#mbk-tempo').textContent = KK.fmtDate(d.jatuh_tempo);
+            if (modeSemua) {
+                $('#mbk-title').textContent = 'Bayar semua tagihan terlambat';
+                $('#mbk-jumlah').textContent = KK.rupiah(totalTelat());
+                $('#mbk-tempo').textContent = barisTelat().length + ' tagihan terlambat';
+            } else {
+                $('#mbk-title').textContent = 'Bayar tagihan ' + d.periode;
+                $('#mbk-jumlah').textContent = KK.rupiah(d.jumlah);
+                $('#mbk-tempo').textContent = KK.fmtDate(d.jatuh_tempo);
+            }
             KK.resetForm($('#bukti-form'));
             KK.openModal('modal-bukti');
         }
@@ -139,9 +171,40 @@
             if (!btn) return;
             var tr = btn.closest('tr');
             var act = btn.dataset.act;
+            modeSemua = false;   // klik dari tabel = satu tagihan saja
             if (act === 'bayar') openBayar(tr);
             else if (act === 'bukti') openBukti(tr);
             else if (act === 'detail') { e.preventDefault(); openDetail(tr); }
+        });
+
+        // Tombol di banner terlambat: pilih bayar per bulan (dari yang paling lama) atau semua sekaligus
+        var lateBtn = $('#late-banner-btn');
+        if (lateBtn) lateBtn.addEventListener('click', function () {
+            var trs = barisTelat();
+            if (!trs.length) return;
+            var tertua = trs[trs.length - 1];
+            if (trs.length === 1) { modeSemua = false; openBayar(tertua); return; }   // satu tagihan: tidak perlu memilih
+            var dt = rowData(tertua);
+            $('#mpb-sub').textContent = 'Anda punya ' + trs.length + ' tagihan terlambat. Mau dibayar bagaimana?';
+            $('#pc-bulanan-periode').textContent = dt.periode;
+            $('#pc-bulanan-jumlah').textContent = KK.rupiah(dt.jumlah);
+            $('#pc-semua-n').textContent = trs.length;
+            $('#pc-semua-total').textContent = KK.rupiah(totalTelat());
+            KK.openModal('modal-pilih-bayar');
+        });
+        $('#pc-bulanan').addEventListener('click', function () {
+            var trs = barisTelat();
+            if (!trs.length) return;
+            modeSemua = false;
+            KK.closeModal('modal-pilih-bayar');
+            openBayar(trs[trs.length - 1]);
+        });
+        $('#pc-semua').addEventListener('click', function () {
+            var trs = barisTelat();
+            if (!trs.length) return;
+            modeSemua = true;
+            KK.closeModal('modal-pilih-bayar');
+            openBayar(trs[trs.length - 1]);
         });
 
         $('#mrk-copy').addEventListener('click', function () {
@@ -167,6 +230,23 @@
             var d = rowData(current);
             var btn = $('button[type=submit]', form);
             btn.disabled = true;
+            if (modeSemua) {
+                KK.api('penghuni', 'kirim_bukti_semua', {}, { bukti: input.files[0] }).then(function (res) {
+                    barisTelat().forEach(function (tr) {
+                        var x = rowData(tr);
+                        x.status = 'menunggu';
+                        x.bukti = res.bukti;
+                        saveRow(tr, x);
+                        updateRowUI(tr, x);
+                    });
+                    refreshStats();
+                    KK.closeModal('modal-bukti');
+                    KK.success('Bukti terkirim', res.jumlah + ' tagihan terlambat sedang menunggu verifikasi pengelola.', 'Tutup');
+                    KK.resetForm(form);
+                    modeSemua = false;
+                }).catch(fail).then(function () { btn.disabled = false; });
+                return;
+            }
             KK.api('penghuni', 'kirim_bukti', { id: d.id }, { bukti: input.files[0] }).then(function (res) {
                 d.status = 'menunggu';
                 d.bukti = res.bukti;

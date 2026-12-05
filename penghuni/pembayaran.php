@@ -11,6 +11,13 @@ $ringkasLunas = get_ringkasan_lunas_penghuni();   // agregasi COUNT/SUM di datab
 $totalLunas = $ringkasLunas['total'];
 $sisaHari = $aktif ? max(0, (int) ceil((strtotime($aktif['jatuh_tempo']) - strtotime(date('Y-m-d'))) / 86400)) : null;
 
+// ---- tagihan terlambat untuk banner (daftar terbaru -> terlama, jadi end() = yang paling lama) ----
+$hariTelat  = fn($tempo) => max(0, (int) floor((strtotime(date('Y-m-d')) - strtotime($tempo)) / 86400));
+$telat      = array_values(array_filter($tagihan, fn($t) => $t['status'] === 'terlambat'));
+$nTelat     = count($telat);
+$totalTelat = array_sum(array_column($telat, 'jumlah'));
+$telatTertua = $nTelat ? end($telat) : null;
+
 $pageData = ['bukaBayar' => $_GET['bayar'] ?? null];
 
 include ROOT_PATH . '/header/header.php';
@@ -25,6 +32,15 @@ include ROOT_PATH . '/header/header.php';
 
     <section class="page-body" style="padding-top: 28px;">
         <div class="container">
+            <div class="late-banner<?= $nTelat ? '' : ' hidden' ?>" id="late-banner" role="alert">
+                <span class="late-banner-icon"><?= icon('alert', 22) ?></span>
+                <div class="late-banner-text">
+                    <strong id="late-banner-title">Anda memiliki <?= (int) $nTelat ?> tagihan terlambat</strong>
+                    <span id="late-banner-sub">Total <?= e(rupiah($totalTelat)) ?><?= $telatTertua ? ' · terlambat paling lama ' . $hariTelat($telatTertua['jatuh_tempo']) . ' hari' : '' ?>. Segera lunasi dan unggah bukti pembayaran.</span>
+                </div>
+                <button class="btn btn-sm late-banner-btn" type="button" id="late-banner-btn">Bayar Sekarang</button>
+            </div>
+
             <div class="stats cols-3">
                 <div class="stat">
                     <div class="stat-label">Tagihan Aktif</div>
@@ -87,6 +103,32 @@ include ROOT_PATH . '/header/header.php';
         </div>
     </section>
 </main>
+
+<!-- Modal: pilih cara bayar tagihan terlambat -->
+<div class="modal-overlay" id="modal-pilih-bayar">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mpb-title">
+        <div class="modal-head">
+            <div>
+                <h3 id="mpb-title">Pilih cara pembayaran</h3>
+                <p id="mpb-sub">Anda punya tagihan terlambat. Mau dibayar bagaimana?</p>
+            </div>
+            <button class="modal-x" type="button" data-close aria-label="Tutup"><?= icon('x', 16) ?></button>
+        </div>
+        <div class="pay-choice">
+            <button type="button" class="pay-choice-item" id="pc-bulanan">
+                <strong>Bayar per bulan</strong>
+                <span>Mulai dari tagihan paling lama (<b id="pc-bulanan-periode">-</b>), lalu lanjut satu per satu.</span>
+                <em id="pc-bulanan-jumlah">-</em>
+            </button>
+            <button type="button" class="pay-choice-item" id="pc-semua">
+                <strong>Bayar semua sekaligus</strong>
+                <span>Satu kali transfer dan satu bukti untuk <b id="pc-semua-n">-</b> tagihan terlambat.</span>
+                <em id="pc-semua-total">-</em>
+            </button>
+        </div>
+        <div class="modal-foot"><button class="btn btn-ghost" type="button" data-close>Batal</button></div>
+    </div>
+</div>
 
 <!-- Modal: transfer ke rekening -->
 <div class="modal-overlay" id="modal-rekening">
