@@ -5,7 +5,6 @@ $menu = [
     'dashboard'  => ['Dashboard',  'penghuni/dashboard.php'],
     'pembayaran' => ['Pembayaran', 'penghuni/pembayaran.php'],
     'pengaduan'  => ['Pengaduan',  'penghuni/pengaduan.php'],
-    'profil'     => ['Profil',     'penghuni/profil.php'],
 ];
 $u = current_user();
 $badge = get_badge_penghuni();
@@ -29,10 +28,10 @@ $badge = get_badge_penghuni();
 
         <div class="nav-right">
             <!-- Desktop: seperti semula -->
-            <div class="user-chip">
+            <a href="<?= url('penghuni/profil.php') ?>" class="user-chip user-chip-link <?= $activeMenu === 'profil' ? 'active' : '' ?>" title="Lihat profil"<?= $activeMenu === 'profil' ? ' aria-current="page"' : '' ?>>
                 <span class="avatar"><?= e(strtoupper(substr($u['nama'], 0, 1))) ?></span>
                 <span class="user-meta"><strong><?= e($u['nama']) ?></strong><small><?= e($u['label']) ?></small></span>
-            </div>
+            </a>
             <button type="button" class="btn btn-outline btn-sm" data-logout>Keluar</button>
 
             <!-- Mobile: dropdown (disembunyikan di desktop oleh CSS) -->
@@ -43,6 +42,7 @@ $badge = get_badge_penghuni();
                     <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
                 <div class="user-dropdown" role="menu">
+                    <a href="<?= url('penghuni/profil.php') ?>" class="user-dropdown-item user-dropdown-link <?= $activeMenu === 'profil' ? 'active' : '' ?>" role="menuitem">Profil</a>
                     <button type="button" class="user-dropdown-item" role="menuitem" data-logout>Keluar</button>
                 </div>
             </div>

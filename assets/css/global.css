@@ -708,8 +708,8 @@ button {
     .table-stack .empty-row td::before {
         content: none;
     }
-    .table-stack .actions {            /* BARU */
-       lex-wrap: wrap;
+    .table-stack .actions {
+        flex-wrap: wrap;
         justify-content: flex-end;
     }
 } 

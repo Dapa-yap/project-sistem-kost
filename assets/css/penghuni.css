@@ -65,3 +65,51 @@
 }
 .aduan-catatan b { color: #0f172a; }
 .pay-note { margin-top: 6px; font-size: 12px; line-height: 1.4; color: #b91c1c; white-space: normal; }
+
+/* ---------- Profil: chip akun (desktop) & item dropdown (HP) ---------- */
+.user-chip-link {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: background .15s, border-color .15s;
+}
+.user-chip-link .user-meta { flex: 1; min-width: 0; }
+.user-chip-link .user-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-chip-link:hover { background: var(--bg); border-color: var(--navy); }
+.user-chip-link.active { background: var(--navy-soft); border-color: var(--navy); }
+.user-chip-link:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+a.user-dropdown-item {
+    display: block; box-sizing: border-box; text-decoration: none;
+}
+a.user-dropdown-link { color: var(--ink); }
+a.user-dropdown-link:hover { background: var(--bg); }
+a.user-dropdown-link.active { background: var(--navy-soft); color: var(--navy); }
+
+/* ---------- Profil (biru-putih) ---------- */
+.profil-card { max-width: 520px; margin: 0 auto; background: var(--white); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.profil-hero { display: flex; align-items: center; gap: 16px; padding: 26px 26px 24px; background: var(--navy); color: #fff; }
+.profil-avatar { flex: none; width: 68px; height: 68px; border-radius: 50%; background: #fff; color: var(--navy); display: grid; place-items: center; font-size: 28px; font-weight: 800; }
+.profil-id { min-width: 0; }
+.profil-id h2 { font-size: 21px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profil-id p { margin: 2px 0 10px; font-size: 13px; color: #c3d0f5; }
+.profil-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.profil-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; font-size: 12px; font-weight: 600; }
+.profil-body { padding: 8px 26px 6px; }
+.profil-label { margin: 14px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.profil-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.profil-row:first-of-type { border-top: 0; }
+.profil-ic { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--navy-soft); color: var(--navy); display: grid; place-items: center; }
+.profil-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.profil-txt small { font-size: 12px; color: var(--muted); }
+.profil-txt strong { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profil-foot { display: flex; align-items: center; gap: 8px; padding: 14px 26px 20px; font-size: 12.5px; color: var(--muted); }
+.profil-foot .icon { color: var(--navy); }
+@media (max-width: 480px) {
+    .profil-hero { padding: 22px 18px; gap: 14px; }
+    .profil-avatar { width: 56px; height: 56px; font-size: 22px; }
+    .profil-body { padding: 8px 18px 6px; }
+    .profil-foot { padding: 14px 18px 18px; }
+}

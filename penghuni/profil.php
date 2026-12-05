@@ -20,22 +20,34 @@ include ROOT_PATH . '/header/header.php';
 
     <section class="page-body" style="padding-top: 28px;">
         <div class="container">
-            <div class="card" style="max-width: 560px; margin: 0 auto;">
-                <div class="card-head">
-                    <h2>Data Akun</h2>
-                    <span class="status-inline">Penghuni aktif</span>
+            <div class="profil-card">
+                <div class="profil-hero">
+                    <div class="profil-avatar"><?= e(strtoupper(substr($akun['nama'], 0, 1))) ?></div>
+                    <div class="profil-id">
+                        <h2><?= e($akun['nama']) ?></h2>
+                        <p>@<?= e($akun['username']) ?></p>
+                        <div class="profil-tags">
+                            <span class="profil-tag"><?= icon('check', 14) ?>Penghuni aktif</span>
+                            <span class="profil-tag"><?= icon('home', 14) ?>Kamar <?= e($kamar['id'] ?? '-') ?></span>
+                        </div>
+                    </div>
                 </div>
-                <div class="kv-rows">
-                    <div><span>Nama</span><strong><?= e($akun['nama']) ?></strong></div>
-                    <div><span>Username</span><strong><?= e($akun['username']) ?></strong></div>
-                    <div><span>Kamar</span><strong><?= e($kamar['id'] ?? '-') ?></strong></div>
-                    <div><span>Nomor WhatsApp</span><strong><?= e($akun['no_hp'] ?: '-') ?></strong></div>
-                    <div><span>Kata sandi</span><strong>••••••••</strong></div>
+
+                <div class="profil-body">
+                    <div class="profil-label">Kontak dan keamanan</div>
+                    <div class="profil-row">
+                        <span class="profil-ic"><?= icon('phone', 18) ?></span>
+                        <div class="profil-txt"><small>Nomor WhatsApp</small><strong><?= e($akun['no_hp'] ?: '-') ?></strong></div>
+                        <button class="btn btn-outline btn-sm" type="button" data-open="modal-hp">Ubah</button>
+                    </div>
+                    <div class="profil-row">
+                        <span class="profil-ic"><?= icon('lock', 18) ?></span>
+                        <div class="profil-txt"><small>Kata sandi</small><strong>••••••••</strong></div>
+                        <button class="btn btn-outline btn-sm" type="button" data-open="modal-pw">Ubah</button>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 10px; margin-top: 20px;">
-                    <button class="btn btn-outline" type="button" data-open="modal-hp" style="flex: 1;">Ganti WhatsApp</button>
-                    <button class="btn btn-accent" type="button" data-open="modal-pw" style="flex: 1;">Ganti Kata Sandi</button>
-                </div>
+
+                <div class="profil-foot"><?= icon('info', 15) ?>Nomor WhatsApp dipakai pengelola untuk menghubungi Anda.</div>
             </div>
         </div>
     </section>
