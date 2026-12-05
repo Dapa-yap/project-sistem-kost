@@ -106,7 +106,7 @@
         function updateRowUI(tr, d) {
             tr.dataset.status = d.status;
             $('.col-status', tr).innerHTML = KK.badge('bayar', d.status);
-            $('.bukti', tr).innerHTML = d.bukti ? '<a class="file" data-act="detail" href="' + KK.esc(berkas(d.bukti)) + '">Lihat foto</a>' : '—';
+            $('.bukti', tr).innerHTML = d.bukti ? '<a class="file" data-act="foto" href="' + KK.esc(berkas(d.bukti)) + '">Lihat foto</a>' : '—';
             $('.col-aksi', tr).innerHTML = '<div class="actions">' + (BISA_BAYAR.indexOf(d.status) !== -1
                 ? '<button class="btn btn-outline btn-sm" type="button" data-act="bukti">Kirim Bukti</button><button class="btn btn-accent btn-sm" type="button" data-act="bayar">Bayar</button>'
                 : '<button class="btn btn-outline btn-sm" type="button" data-act="detail">Detail</button>') + '</div>';
@@ -147,6 +147,13 @@
             KK.resetForm($('#bukti-form'));
             KK.openModal('modal-bukti');
         }
+    function openFoto(tr) {
+        var d = rowData(tr);
+        if (!d.bukti) return;
+        $('#mft-sub').textContent = 'Tagihan ' + d.periode;
+        $('#mft-img').src = berkas(d.bukti);
+        KK.openModal('modal-foto');
+    }
     function openDetail(tr) {
         var d = rowData(tr);
             $('#mdt-title').textContent = 'Tagihan ' + d.periode;
@@ -174,6 +181,7 @@
             modeSemua = false;   // klik dari tabel = satu tagihan saja
             if (act === 'bayar') openBayar(tr);
             else if (act === 'bukti') openBukti(tr);
+            else if (act === 'foto') { e.preventDefault(); openFoto(tr); }
             else if (act === 'detail') { e.preventDefault(); openDetail(tr); }
         });
 

@@ -157,3 +157,7 @@ a.user-dropdown-link.active { background: var(--navy-soft); color: var(--navy); 
 .pay-choice-item span { font-size: 13px; color: var(--muted); }
 .pay-choice-item span b { color: var(--ink, inherit); font-weight: 700; }
 .pay-choice-item em { font-style: normal; font-weight: 800; font-size: 18px; color: var(--navy); margin-top: 2px; }
+
+/* ---------- Modal foto bukti (hanya gambar) ---------- */
+.foto-wrap { background: var(--navy-soft); border-radius: 14px; padding: 10px; margin-bottom: 16px; text-align: center; }
+.foto-wrap img { display: block; margin: 0 auto; max-width: 100%; max-height: 65vh; object-fit: contain; border-radius: 10px; }

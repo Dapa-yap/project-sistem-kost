@@ -85,7 +85,7 @@ include ROOT_PATH . '/header/header.php';
         <div class="pay-note">Alasan ditolak: <?= e($t['catatan_tolak']) ?></div>
     <?php endif; ?>
 </td>
-                                <td data-label="Bukti" class="bukti"><?= $t['bukti'] ? '<a class="file" data-act="detail" href="' . e(url('api/berkas.php?f=' . urlencode($t['bukti']))) . '">Lihat foto</a>' : '—' ?></td>
+                                <td data-label="Bukti" class="bukti"><?= $t['bukti'] ? '<a class="file" data-act="foto" href="' . e(url('api/berkas.php?f=' . urlencode($t['bukti']))) . '">Lihat foto</a>' : '—' ?></td>
                                 <td data-label="Aksi" class="col-aksi"><div class="actions">
                                     <?php if (in_array($t['status'], ['belum', 'terlambat', 'ditolak'], true)): ?>
                                         <button class="btn btn-outline btn-sm" type="button" data-act="bukti">Kirim Bukti</button>
@@ -182,6 +182,18 @@ include ROOT_PATH . '/header/header.php';
                 <button class="btn btn-accent" type="submit">Kirim Bukti</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Modal: foto bukti saja -->
+<div class="modal-overlay" id="modal-foto">
+    <div class="modal is-wide" role="dialog" aria-modal="true" aria-labelledby="mft-title">
+        <div class="modal-head">
+            <div><h3 id="mft-title">Bukti transfer</h3><p id="mft-sub">-</p></div>
+            <button class="modal-x" type="button" data-close aria-label="Tutup"><?= icon('x', 16) ?></button>
+        </div>
+        <div class="foto-wrap"><img id="mft-img" src="" alt="Bukti transfer"></div>
+        <div class="modal-foot"><button class="btn btn-primary" type="button" data-close>Tutup</button></div>
     </div>
 </div>
 
