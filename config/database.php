@@ -1,23 +1,38 @@
+
 <?php
 /**
- * Koneksi database (PostgreSQL).
- * Bisa diubah lewat environment variable (DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS, DB_SSLMODE),
- * kalau tidak diatur dipakai nilai bawaan di bawah.
+ * Koneksi database PostgreSQL / Supabase.
+ * Menggunakan Environment Variables.
  */
-$host    = getenv('DB_HOST') ?: 'localhost';
+
+$host    = getenv('DB_HOST');
 $port    = getenv('DB_PORT') ?: '5432';
-$db      = getenv('DB_NAME') ?: 'db_pbl';
-$user    = getenv('DB_USER') ?: 'postgres';
-$pass    = getenv('DB_PASS') ?: 'postgres';
+$db      = getenv('DB_NAME') ?: 'postgres';
+$user    = getenv('DB_USER');
+$pass    = getenv('DB_PASS');
+$sslmode = getenv('DB_SSLMODE') ?: 'require';
+
+if (!$host || !$user || !$pass) {
+    error_log('Koneksi database gagal: DB_HOST, DB_USER, dan DB_PASS wajib diatur.');
+    http_response_code(500);
+    die('Konfigurasi database belum lengkap.');
+}
 
 try {
-    $pdo = new PDO("pgsql:host=$host;port=$port;dbname=$db;", $user, $pass, [
+    $dsn = "pgsql:host=$host;"
+         . "port=$port;"
+         . "dbname=$db;"
+         . "sslmode=$sslmode";
+
+    $pdo = new PDO($dsn, $user, $pass, [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => true,   // parameter dikirim sebagai literal, aman untuk kolom enum
+        PDO::ATTR_EMULATE_PREPARES   => true,
     ]);
+
 } catch (PDOException $e) {
     error_log('Koneksi database gagal: ' . $e->getMessage());
+
     http_response_code(500);
-    die('Koneksi database gagal. Periksa config/database.php dan pastikan PostgreSQL berjalan.');
+    die('Koneksi database gagal. Periksa Environment Variables di Render.');
 }

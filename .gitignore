@@ -1,1 +1,7 @@
 vendor/
+.env
+*.env
+*.sql
+dump-*
+uploads/*
+!uploads/.gitkeep
