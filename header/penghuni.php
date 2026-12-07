@@ -42,6 +42,10 @@ $badge = get_badge_penghuni();
                     <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
                 <div class="user-dropdown" role="menu">
+                    <div class="user-dropdown-head">
+                        <strong><?= e($u['nama']) ?></strong>
+                        <small><?= e($u['label']) ?></small>
+                    </div>
                     <a href="<?= url('penghuni/profil.php') ?>" class="user-dropdown-item user-dropdown-link <?= $activeMenu === 'profil' ? 'active' : '' ?>" role="menuitem">Profil</a>
                     <button type="button" class="user-dropdown-item" role="menuitem" data-logout>Keluar</button>
                 </div>

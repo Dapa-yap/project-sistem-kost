@@ -1793,3 +1793,118 @@ button.denah-room:hover {
 @media (max-width: 340px) {
     .user-trigger .user-meta { display: none; }
 }
+
+
+/* =========================================================
+   Navbar HP (pengelola & penghuni): logo kiri, avatar + tombol menu kanan
+   ========================================================= */
+@keyframes navDrop {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 900px) {
+    body.role-admin .navbar-inner,
+    body.role-penghuni .navbar-inner {
+        height: 64px;
+        gap: 10px;
+        padding: 0 16px;
+    }
+    body.role-admin .navbar .logo,
+    body.role-penghuni .navbar .logo { margin-right: auto; }
+
+    /* urutan: logo | avatar | tombol menu */
+    body.role-admin .nav-right,
+    body.role-penghuni .nav-right { order: 2; margin: 0; }
+    body.role-admin .nav-toggle,
+    body.role-penghuni .nav-toggle { order: 3; }
+
+    /* tombol menu: kotak bergaris, berubah jadi X saat terbuka */
+    body.role-admin .nav-toggle,
+    body.role-penghuni .nav-toggle {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        width: 42px; height: 42px; padding: 0; margin: 0;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--white);
+        transition: background .15s, border-color .15s;
+    }
+    body.role-admin .nav-toggle span,
+    body.role-penghuni .nav-toggle span {
+        width: 18px; height: 2px; margin: 0; background: var(--navy);
+        transition: transform .2s, opacity .2s;
+    }
+    body.role-admin .navbar:has(.nav-links.is-open) .nav-toggle,
+    body.role-penghuni .navbar:has(.nav-links.is-open) .nav-toggle {
+        background: var(--navy-soft); border-color: var(--navy);
+    }
+    body.role-admin .navbar:has(.nav-links.is-open) .nav-toggle span:nth-child(1),
+    body.role-penghuni .navbar:has(.nav-links.is-open) .nav-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    body.role-admin .navbar:has(.nav-links.is-open) .nav-toggle span:nth-child(2),
+    body.role-penghuni .navbar:has(.nav-links.is-open) .nav-toggle span:nth-child(2) { opacity: 0; }
+    body.role-admin .navbar:has(.nav-links.is-open) .nav-toggle span:nth-child(3),
+    body.role-penghuni .navbar:has(.nav-links.is-open) .nav-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* avatar saja (nama dipindah ke dalam dropdown) */
+    body.role-admin .user-trigger,
+    body.role-penghuni .user-trigger { padding: 0; border-radius: 50%; }
+    body.role-admin .user-trigger .user-meta,
+    body.role-penghuni .user-trigger .user-meta,
+    body.role-admin .user-trigger .chev,
+    body.role-penghuni .user-trigger .chev { display: none; }
+    body.role-admin .user-trigger .avatar,
+    body.role-penghuni .user-trigger .avatar {
+        width: 42px; height: 42px; font-size: 15px;
+        border: 2px solid var(--navy-soft);
+    }
+    body.role-admin .user-menu.is-open .user-trigger .avatar,
+    body.role-penghuni .user-menu.is-open .user-trigger .avatar { border-color: var(--navy); }
+
+    /* kepala dropdown: nama + peran */
+    .user-dropdown { min-width: 210px; }
+    .user-dropdown-head {
+        display: flex; flex-direction: column; line-height: 1.3;
+        padding: 10px 12px 10px; margin-bottom: 4px;
+        border-bottom: 1px solid var(--line);
+    }
+    .user-dropdown-head strong { font-size: 14px; }
+    .user-dropdown-head small { font-size: 12px; color: var(--muted); }
+
+    /* panel menu: turun dari bawah navbar, item membulat */
+    body.role-admin .nav-links,
+    body.role-penghuni .nav-links {
+        top: 100%;
+        padding: 10px 14px 16px;
+        gap: 4px;
+        border-bottom: 1px solid var(--line);
+        box-shadow: var(--shadow-lg);
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
+    }
+    body.role-admin .nav-links.is-open,
+    body.role-penghuni .nav-links.is-open { animation: navDrop .18s ease-out; }
+
+    body.role-admin .nav-links a,
+    body.role-penghuni .nav-links a {
+        display: flex; align-items: center;
+        padding: 12px 14px; border-bottom: 0; border-radius: 10px;
+        font-size: 15px;
+    }
+    body.role-admin .nav-links a:hover,
+    body.role-penghuni .nav-links a:hover { background: var(--bg); }
+    body.role-admin .nav-links a.active,
+    body.role-penghuni .nav-links a.active { background: var(--navy-soft); color: var(--navy); }
+    body.role-admin .nav-links .nav-badge,
+    body.role-penghuni .nav-links .nav-badge { margin-left: auto; }
+}
+
+
+/* ---------- Dropdown avatar HP: kotak dirapatkan ke tepi kanan layar ---------- */
+@media (max-width: 900px) {
+    body.role-admin .user-menu,
+    body.role-penghuni .user-menu { position: static; }
+
+    body.role-admin .user-dropdown,
+    body.role-penghuni .user-dropdown {
+        top: calc(100% + 6px);
+        right: 16px;
+    }
+}

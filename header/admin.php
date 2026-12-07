@@ -83,6 +83,10 @@ $badge = get_badge_admin();
                     <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 </button>
                 <div class="user-dropdown" role="menu">
+                    <div class="user-dropdown-head">
+                        <strong><?= e($u['nama']) ?></strong>
+                        <small><?= e($u['label']) ?></small>
+                    </div>
                     <button type="button" class="user-dropdown-item" role="menuitem" data-logout>Keluar</button>
                 </div>
             </div>
