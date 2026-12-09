@@ -128,7 +128,7 @@ include ROOT_PATH . '/header/header.php';
                     <?php endforeach; ?>
                 </div>
             </div>
-            <div class="field-row">
+            <div class="field-row foto-row">
             <div class="field">
                 <label for="u-foto">Foto kamar 1 (JPG/PNG, maks 5 MB)</label>
                 <input class="input" type="file" id="u-foto" name="foto" accept="image/jpeg,image/png">

@@ -775,8 +775,18 @@ button {
 
 .field-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
+}
+
+/* isi kolom boleh mengecil (cegah input file / nama file melebar keluar modal) */
+.field-row > .field,
+.modal .field { min-width: 0; }
+.modal input[type="file"] { width: 100%; max-width: 100%; }
+
+/* dua foto kamar ditumpuk di layar kecil/menengah */
+@media (max-width: 720px) {
+    .field-row.foto-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
 .field.has-error .input,
