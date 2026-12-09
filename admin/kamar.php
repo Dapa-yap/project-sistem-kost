@@ -130,13 +130,15 @@ include ROOT_PATH . '/header/header.php';
             </div>
             <div class="field-row foto-row">
             <div class="field">
-                <label for="u-foto">Foto kamar 1 (JPG/PNG, maks 5 MB)</label>
+                <label for="u-foto">Foto kamar 1</label>
                 <input class="input" type="file" id="u-foto" name="foto" accept="image/jpeg,image/png">
+                <small class="field-hint">JPG/PNG, maks 5 MB</small>
                 <div class="foto-now" id="u-foto-now"></div>
             </div>
             <div class="field">
-                <label for="u-foto2">Foto kamar 2 (JPG/PNG, maks 5 MB)</label>
+                <label for="u-foto2">Foto kamar 2</label>
                 <input class="input" type="file" id="u-foto2" name="foto2" accept="image/jpeg,image/png">
+                <small class="field-hint">JPG/PNG, maks 5 MB</small>
                 <div class="foto-now" id="u-foto2-now"></div>
             </div>
             </div>

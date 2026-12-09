@@ -784,10 +784,9 @@ button {
 .modal .field { min-width: 0; }
 .modal input[type="file"] { width: 100%; max-width: 100%; }
 
-/* dua foto kamar ditumpuk di layar kecil/menengah */
-@media (max-width: 720px) {
-    .field-row.foto-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
-}
+/* dua foto kamar sejajar; kolom rata atas supaya input & kotak foto tetap lurus */
+.field-row.foto-row { align-items: start; }
+.field-row.foto-row .field-hint { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
 
 .field.has-error .input,
 .field.has-error .select,
