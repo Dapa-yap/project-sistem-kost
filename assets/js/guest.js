@@ -168,11 +168,54 @@
         var tgl = $('#s-tgl');
         if (tgl) tgl.min = KK.today();
 
+        // Slot jam yang sudah lewat (khusus hari ini) dinonaktifkan
+        var jamRadios = Array.prototype.slice.call(form.querySelectorAll('input[name="jam"]'));
+        var jamHint = $('#jam-hint');
+
+        function updateJam() {
+            var hariIni = tgl && tgl.value === KK.today();
+            var now = new Date();
+            var menit = now.getHours() * 60 + now.getMinutes();
+            var pertama = null;
+
+            jamRadios.forEach(function (r) {
+                var t = r.value.split(':');
+                var lewat = hariIni && (+t[0] * 60 + +t[1]) <= menit;
+                r.disabled = lewat;
+                var card = r.closest('.radio-card');
+                if (card) card.style.opacity = lewat ? '.45' : '';
+                if (lewat && r.checked) r.checked = false;
+                if (!lewat && !pertama) pertama = r;
+            });
+
+            if (!jamRadios.some(function (r) { return r.checked; }) && pertama) pertama.checked = true;
+
+            if (jamHint) {
+                var habis = !pertama;
+                jamHint.hidden = !(hariIni && (habis || jamRadios.some(function (r) { return r.disabled; })));
+                jamHint.textContent = habis
+                    ? 'Semua jam survey hari ini sudah lewat. Silakan pilih tanggal lain.'
+                    : 'Jam yang sudah lewat tidak bisa dipilih.';
+            }
+        }
+
+        if (tgl) {
+            tgl.addEventListener('change', updateJam);
+            tgl.addEventListener('input', updateJam);
+        }
+        updateJam();
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();               // cegah reload halaman
             if (!KK.validate(form)) return;   // cek kolom wajib
 
+            updateJam();                      // segarkan status jam (waktu terus berjalan)
             var f = new FormData(form);
+
+            if (!f.get('jam')) {
+                KK.toast('Pilih jam survey yang masih tersedia.', 'error');
+                return;
+            }
 
             // Survey hanya Senin-Sabtu (getDay() === 0 artinya Minggu)
             var p = String(f.get('tgl')).split('-');
@@ -194,6 +237,7 @@
             kirim('guest/kunjungan-simpan.php', {
                 jenis: 'survey',
                 nama: f.get('nama'),
+                wa: f.get('wa'),
                 tgl: f.get('tgl'),
                 jam: f.get('jam')
             }).then(function () {
@@ -204,6 +248,7 @@
                     'Tutup'
                 );
                 KK.resetForm(form);
+                updateJam();                  // hitung ulang slot jam setelah form dikosongkan
             }).catch(gagal);                  // kalau server menolak, tampil toast error
         });
     }

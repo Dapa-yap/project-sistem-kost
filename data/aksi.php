@@ -387,6 +387,7 @@ function buat_kunjungan($jenis, $nama, $wa, $tgl, $jam, $kamar, $catatan) {
     $kamar = trim((string) $kamar);
     if ($kamar !== '' && !kamar_row($kamar)) gagal('Kamar tidak ditemukan.');
     $jam = preg_match('/^\d{2}:\d{2}$/', (string) $jam) ? $jam : null;
+    if ($jam !== null && $tgl === date('Y-m-d') && $jam <= date('H:i')) gagal('Jam yang dipilih sudah lewat. Silakan pilih jam lain atau tanggal lain.');
     $r = db_one('INSERT INTO kunjungan (nama, tanggal, status, jenis, no_hp, kamar, jam, catatan) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id_kunjungan',
                 [$nama, $tgl, db_enum_value('kunjungan', 'status', 'menunggu'), $jenis, $wa ?: null, $kamar ?: null, $jam, trim((string) $catatan) ?: null]);
     return (int) $r['id_kunjungan'];

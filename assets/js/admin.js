@@ -355,6 +355,7 @@ $('#tolak-bayar-form').addEventListener('submit', function (e) {
                 var html =
                     '<div class="kv">' +
                     '<div class="kv-item"><small>Nama</small><strong>' + KK.esc(x.nama) + '</strong></div>' +
+                    '<div class="kv-item"><small>WhatsApp</small><strong>' + KK.esc(hp || '-') + '</strong></div>' +
                     '<div class="kv-item"><small>Tanggal</small><strong>' + (tgl ? short(tgl) : '-') + '</strong></div>' +
                     '<div class="kv-item"><small>Jam</small><strong>' + KK.esc(x.jam || '-') + '</strong></div>' +
                     (x.catatan ? '<div class="kv-item"><small>Catatan</small><strong>' + KK.esc(x.catatan) + '</strong></div>' : '') +
@@ -362,11 +363,16 @@ $('#tolak-bayar-form').addEventListener('submit', function (e) {
                     '</div>';
 
                 var aksi = AKSI[x.status] || [];
-                if (aksi.length) {
-                    html += '<div class="side-actions">' + aksi.map(function (a) {
-                        return '<button class="btn ' + a[2] + '" type="button" data-ks-aksi="' + a[0] + '">' + a[1] + '</button>';
-                    }).join('') + '</div>';
+                var tombol = aksi.map(function (a) {
+                    return '<button class="btn ' + a[2] + '" type="button" data-ks-aksi="' + a[0] + '">' + a[1] + '</button>';
+                }).join('');
+                if (wa && (x.status === 'menunggu' || x.status === 'dikonfirmasi')) {
+                    var pesan = 'Halo ' + x.nama + ', jadwal survey kost Anda pada ' + (tgl ? short(tgl) : '') +
+                        (x.jam ? ' pukul ' + x.jam : '') + ' kami konfirmasi. Silakan datang sesuai jadwal. Terima kasih.';
+                    tombol = '<a class="btn btn-outline" target="_blank" rel="noopener" href="' + wa + '?text=' +
+                        encodeURIComponent(pesan) + '">Hubungi via WhatsApp</a>' + tombol;
                 }
+                if (tombol) html += '<div class="side-actions">' + tombol + '</div>';
                 panel.innerHTML = html;
             }
 
