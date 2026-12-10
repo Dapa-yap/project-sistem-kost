@@ -5,7 +5,8 @@ require_role('penghuni');
 $role = 'penghuni'; $pageTitle = 'Profil'; $pageId = 'penghuni-profil'; $activeMenu = 'profil';
 
 $user = current_user();
-$akun = db_one('SELECT username, nama, no_hp FROM "user" WHERE id = ?', [$user['id']]);
+$akun = db_one('SELECT username, nama, no_hp, COALESCE(wajib_ganti_password, FALSE) AS wajib_ganti_password FROM "user" WHERE id = ?', [$user['id']]);
+$wajibGanti = in_array(strtolower((string) $akun['wajib_ganti_password']), ['1', 't', 'true', 'yes', 'on'], true);
 $kamar = get_kamar_by_id($user['kamar']);
 
 include ROOT_PATH . '/header/header.php';
@@ -82,14 +83,14 @@ include ROOT_PATH . '/header/header.php';
         <div class="modal-head">
             <div>
                 <h3 id="mpw-title">Ganti kata sandi</h3>
-                <p>Masukkan kata sandi lama, lalu kata sandi baru (minimal 8 karakter).</p>
+                <p><?= $wajibGanti ? 'Masukkan password sementara dari pengelola, lalu buat kata sandi baru (minimal 8 karakter).' : 'Masukkan kata sandi lama, lalu kata sandi baru (minimal 8 karakter).' ?></p>
             </div>
             <button class="modal-x" type="button" data-close aria-label="Tutup"><?= icon('x', 16) ?></button>
         </div>
-        <form id="pw-form" novalidate>
+        <form id="pw-form" novalidate data-force-change="<?= $wajibGanti ? '1' : '0' ?>">
             <div class="field">
-                <label for="pw-lama">Kata sandi lama</label>
-                <input class="input" type="password" id="pw-lama" name="lama" required>
+                <label for="pw-lama"><?= $wajibGanti ? 'Password sementara' : 'Kata sandi lama' ?></label>
+                <input class="input" type="password" id="pw-lama" name="lama" autocomplete="current-password" required>
             </div>
             <div class="field">
                 <label for="pw-baru">Kata sandi baru</label>

@@ -13,7 +13,9 @@ if (is_logged_in()) {
     redirect(
         $u['role'] === 'admin'
             ? 'admin/dashboard.php'
-            : 'penghuni/dashboard.php'
+            : (!empty($u['wajib_ganti_password'])
+                ? 'penghuni/profil.php?ganti_password=1'
+                : 'penghuni/dashboard.php')
     );
 }
 
@@ -27,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!throttle_ok('login', 8, 10)) {
         $error = 'Terlalu banyak percobaan masuk. Coba lagi dalam beberapa menit.';
     } else {
-
         // Mencari akun tanpa memilih role
         $u = find_user($username, $password);
 
@@ -41,7 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect(
                 $u['role'] === 'admin'
                     ? 'admin/dashboard.php'
-                    : 'penghuni/dashboard.php'
+                    : (!empty($u['wajib_ganti_password'])
+                        ? 'penghuni/profil.php?ganti_password=1'
+                        : 'penghuni/dashboard.php')
             );
         }
 
@@ -68,6 +71,7 @@ include ROOT_PATH . '/header/header.php';
         <div class="auth-form">
 
             <h1>Masuk ke KostKu</h1>
+
             <p class="sub">
                 Masukkan username dan password akun Anda untuk masuk.
             </p>
@@ -88,6 +92,7 @@ include ROOT_PATH . '/header/header.php';
 
                 <div class="field">
                     <label for="l-user">Username</label>
+
                     <input
                         class="input"
                         id="l-user"
@@ -126,6 +131,7 @@ include ROOT_PATH . '/header/header.php';
                 </div>
 
                 <div class="auth-row">
+
                     <label class="checkbox">
                         <input type="checkbox" name="ingat">
                         Ingat saya
@@ -138,6 +144,7 @@ include ROOT_PATH . '/header/header.php';
                     >
                         Lupa password?
                     </button>
+
                 </div>
 
                 <button class="btn btn-accent btn-block" type="submit">
@@ -148,6 +155,7 @@ include ROOT_PATH . '/header/header.php';
 
             <p class="auth-foot" id="login-foot">
                 Belum punya akun?
+
                 <a href="<?= url('guest/kamar.php?filter=kosong') ?>">
                     Booking kamar dulu
                 </a>
@@ -157,92 +165,119 @@ include ROOT_PATH . '/header/header.php';
     </div>
 </main>
 
-<!-- Modal: atur ulang password -->
+<!-- =====================================================
+     MODAL LUPA PASSWORD
+===================================================== -->
+
 <div class="modal-overlay" id="modal-reset">
 
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mr-title">
+    <div
+        class="modal modal-reset-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mr-title"
+    >
 
-        <div class="modal-head">
-            <div>
-                <h3 id="mr-title">Atur ulang password</h3>
-                <p>Masukkan username dan kata sandi lama, lalu buat kata sandi baru.</p>
-            </div>
+        <div class="reset-top">
 
             <button
-                class="modal-x"
+                class="reset-close"
                 type="button"
                 data-close
                 aria-label="Tutup"
             >
-                <?= icon('x', 16) ?>
+                <?= icon('x', 18) ?>
             </button>
+
+            <div class="reset-icon">
+                <?= icon('lock', 30) ?>
+            </div>
+
+            <h3 id="mr-title">Lupa kata sandi?</h3>
+
+            <p>
+                Tidak perlu khawatir. Pengelola dapat membantu
+                memulihkan akses akun KostKu Anda.
+            </p>
+
         </div>
 
-        <form id="reset-form" novalidate>
+        <div class="reset-content">
 
-            <div class="field">
-                <label for="r-user">Username</label>
-                <input
-                    class="input"
-                    id="r-user"
-                    name="username"
-                    placeholder="Masukkan username"
-                    required
-                >
-            </div>
+            <div class="reset-notice">
 
-            <div class="field">
-                <label for="r-old">Masukkan kata sandi lama</label>
-                <input
-                    class="input"
-                    id="r-old"
-                    type="password"
-                    name="lama"
-                    placeholder="Masukkan kata sandi"
-                    required
-                >
-            </div>
-
-            <div class="field">
-                <label for="r-new">Masukkan kata sandi baru</label>
-
-                <div class="input-icon">
-                    <span class="lead">
-                        <?= icon('lock', 18) ?>
-                    </span>
-
-                    <input
-                        class="input"
-                        id="r-new"
-                        type="password"
-                        name="baru"
-                        placeholder="Buat kata sandi"
-                        required
-                        data-minlength="8"
-                    >
-
-                    <button
-                        class="trail"
-                        type="button"
-                        data-toggle-password
-                        aria-label="Tampilkan password"
-                    >
-                        <?= icon('eye', 18) ?>
-                    </button>
+                <div class="reset-notice-icon">
+                    <?= icon('info', 20) ?>
                 </div>
+
+                <div>
+                    <strong>Reset password melalui pengelola</strong>
+
+                    Demi keamanan, pengaturan ulang kata sandi
+                    hanya dapat dilakukan oleh pengelola kost.
+                </div>
+
             </div>
 
-            <div class="modal-foot">
-                <button class="btn btn-ghost" type="button" data-close>
-                    Batal
-                </button>
+            <div class="reset-steps">
 
-                <button class="btn btn-accent" type="submit">
-                    Konfirmasi
-                </button>
+                <div class="reset-step">
+
+                    <div class="reset-number">1</div>
+
+                    <div>
+                        <strong>Hubungi pengelola kost</strong>
+
+                        <span>
+                            Sampaikan bahwa Anda lupa kata sandi
+                            akun KostKu.
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="reset-step">
+
+                    <div class="reset-number">2</div>
+
+                    <div>
+                        <strong>Dapatkan password sementara</strong>
+
+                        <span>
+                            Pengelola akan membuatkan password
+                            sementara untuk akun Anda.
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="reset-step">
+
+                    <div class="reset-number">3</div>
+
+                    <div>
+                        <strong>Masuk dan buat password baru</strong>
+
+                        <span>
+                            Gunakan password sementara untuk login,
+                            kemudian buat kata sandi baru.
+                        </span>
+                    </div>
+
+                </div>
+
             </div>
 
-        </form>
+            <div class="reset-bottom">
+
+                <button type="button" data-close>
+                    Mengerti, kembali ke login
+                </button>
+
+            </div>
+
+        </div>
+
     </div>
 </div>
 

@@ -10,6 +10,7 @@ api_run(function () use ($u) {
             return [];
         case 'ganti_password':
             ganti_password_saya($u['id'], post('lama'), post('baru'));
+            $_SESSION['user']['wajib_ganti_password'] = false;
             return [];
         case 'ganti_hp':
             ganti_hp_saya($u['id'], post('hp'));

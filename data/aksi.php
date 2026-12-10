@@ -120,12 +120,49 @@ function simpan_upload($file, $prefix) {
    ===================================================================== */
 function ganti_password_saya($uid, $lama, $baru) {
     if (strlen($baru) < 8) gagal('Kata sandi baru minimal 8 karakter.');
-    $r = db_one('SELECT password FROM "user" WHERE id = ?', [$uid]);
+    $r = db_one('SELECT password, COALESCE(wajib_ganti_password, FALSE) AS wajib_ganti_password FROM "user" WHERE id = ?', [$uid]);
     $stored = (string) ($r['password'] ?? '');
     $hashed = (password_get_info($stored)['algo'] ?? null) !== null;
     $ok = $r && ($hashed ? password_verify($lama, $stored) : hash_equals($stored, $lama));
-    if (!$ok) gagal('Kata sandi lama salah.');
-    db_exec('UPDATE "user" SET password = ? WHERE id = ?', [password_hash($baru, PASSWORD_DEFAULT), $uid]);
+    if (!$ok) gagal('Kata sandi lama atau sementara salah.');
+    db_exec('UPDATE "user" SET password = ?, wajib_ganti_password = FALSE WHERE id = ?', [password_hash($baru, PASSWORD_DEFAULT), $uid]);
+}
+
+/**
+ * Reset password penghuni oleh pengelola.
+ * Password sementara dibuat manual oleh pengelola.
+ */
+function reset_password_penghuni($uid, $password) {
+    $uid = (int) $uid;
+    $password = trim((string) $password);
+
+    if ($uid <= 0) gagal('ID penghuni tidak valid.');
+    if ($password === '') gagal('Password sementara wajib diisi.');
+    if (strlen($password) < 8) gagal('Password sementara minimal 8 karakter.');
+
+    $u = db_one(
+        'SELECT id, nama
+         FROM "user"
+         WHERE id = ?
+           AND role::text = ?
+           AND COALESCE(aktif, TRUE) = TRUE',
+        [$uid, 'penghuni']
+    );
+
+    if (!$u) gagal('Data penghuni tidak ditemukan atau akun tidak aktif.');
+
+    db_exec(
+        'UPDATE "user"
+         SET password = ?,
+             wajib_ganti_password = TRUE
+         WHERE id = ?',
+        [password_hash($password, PASSWORD_DEFAULT), $uid]
+    );
+
+    return [
+        'success' => true,
+        'nama' => $u['nama']
+    ];
 }
 
 function ganti_hp_saya($uid, $hp) {
@@ -378,17 +415,16 @@ function buat_booking($nomor, $nama, $wa, $tglMasuk) {
     });
 }
 
-function buat_kunjungan($jenis, $nama, $wa, $tgl, $jam, $kamar, $catatan) {
+function buat_survey($nama, $wa, $tgl, $jam, $kamar, $catatan) {
     $nama = trim((string) $nama); $wa = trim((string) $wa);
-    if (!in_array($jenis, ['kunjungan', 'survey'], true)) gagal('Jenis jadwal tidak valid.');
     if ($nama === '' || ($wa !== '' && !valid_hp($wa)) || !valid_tanggal($tgl)) gagal('Data wajib belum lengkap atau tidak valid.');
     if ($tgl < date('Y-m-d')) gagal('Tanggal tidak boleh di masa lalu.');
-    if ((int) date('w', strtotime($tgl)) === 0) gagal('Kunjungan hanya Senin–Sabtu.');
+    if ((int) date('w', strtotime($tgl)) === 0) gagal('Survey hanya Senin–Sabtu.');
     $kamar = trim((string) $kamar);
     if ($kamar !== '' && !kamar_row($kamar)) gagal('Kamar tidak ditemukan.');
     $jam = preg_match('/^\d{2}:\d{2}$/', (string) $jam) ? $jam : null;
     if ($jam !== null && $tgl === date('Y-m-d') && $jam <= date('H:i')) gagal('Jam yang dipilih sudah lewat. Silakan pilih jam lain atau tanggal lain.');
-    $r = db_one('INSERT INTO kunjungan (nama, tanggal, status, jenis, no_hp, kamar, jam, catatan) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id_kunjungan',
-                [$nama, $tgl, db_enum_value('kunjungan', 'status', 'menunggu'), $jenis, $wa ?: null, $kamar ?: null, $jam, trim((string) $catatan) ?: null]);
+    $r = db_one('INSERT INTO kunjungan (nama, tanggal, status, no_hp, kamar, jam, catatan) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id_kunjungan',
+                [$nama, $tgl, db_enum_value('kunjungan', 'status', 'menunggu'), $wa ?: null, $kamar ?: null, $jam, trim((string) $catatan) ?: null]);
     return (int) $r['id_kunjungan'];
 }

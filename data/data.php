@@ -91,6 +91,7 @@ function find_user($username, $password, $role = null) {
         'SELECT u.id, u.role::text AS role,
                 u.username, u.password, u.nama,
                 COALESCE(u.aktif, TRUE) AS aktif,
+                COALESCE(u.wajib_ganti_password, FALSE) AS wajib_ganti_password,
                 k.nomor_kamar
          FROM "user" u
          LEFT JOIN kamar k ON k.userid = u.id
@@ -141,6 +142,7 @@ function find_user($username, $password, $role = null) {
         'username' => $r['username'],
         'role' => $dbRole,
         'nama' => $r['nama'],
+        'wajib_ganti_password' => in_array(strtolower((string) $r['wajib_ganti_password']), ['1', 't', 'true', 'yes', 'on'], true),
         'label' => $dbRole === 'admin'
             ? 'Pengelola'
             : 'Penghuni'
@@ -503,8 +505,7 @@ function get_badge_admin() {
                     (SELECT COUNT(*) FROM pembayaran WHERE lower(status::text) = 'menunggu') AS pembayaran,
                     (SELECT COUNT(*) FROM pengaduan  WHERE lower(status::text) = 'diajukan') AS pengaduan,
                     (SELECT COUNT(*) FROM booking    WHERE lower(status::text) = 'menunggu') AS booking,
-                    (SELECT COUNT(*) FROM kunjungan  WHERE lower(status::text) = 'menunggu'
-                                                         AND COALESCE(jenis, 'kunjungan') = 'survey') AS jadwal");
+                    (SELECT COUNT(*) FROM kunjungan WHERE lower(status::text) = 'menunggu') AS jadwal");
     return ['pembayaran' => (int) $r['pembayaran'], 'pengaduan' => (int) $r['pengaduan'],
             'booking' => (int) $r['booking'], 'jadwal' => (int) $r['jadwal']];
 }
@@ -525,15 +526,14 @@ function get_booking() {
     return $out;
 }
 
-/* ---------- Kunjungan ----------
-   Tabel kunjungan baru punya nama, tanggal, status -> hp/kamar/jam/catatan diisi default */
-function get_kunjungan($jenis = 'kunjungan') {
-    $rows = db_rows('SELECT id_kunjungan, nama, no_hp, kamar, tanggal, jam, catatan, status::text AS status
-                     FROM kunjungan WHERE COALESCE(jenis, \'kunjungan\') = ? ORDER BY tanggal DESC, id_kunjungan DESC', [$jenis]);
+/* ---------- Survey ---------- */
+function get_survey() {
+    $rows = db_rows('SELECT id_kunjungan, nama, no_hp, tanggal, jam, status::text AS status
+                     FROM kunjungan ORDER BY tanggal DESC, id_kunjungan DESC');
     $out = [];
     foreach ($rows as $r) {
-        $out[] = ['id' => (int) $r['id_kunjungan'], 'nama' => $r['nama'], 'hp' => $r['no_hp'] ?: '', 'kamar' => $r['kamar'] ?: '',
-                  'tanggal' => $r['tanggal'], 'jam' => $r['jam'] ?: '-', 'catatan' => (string) $r['catatan'], 'status' => norm_status($r['status'])];
+        $out[] = ['id' => (int) $r['id_kunjungan'], 'nama' => $r['nama'], 'hp' => $r['no_hp'] ?: '',
+                  'tanggal' => $r['tanggal'], 'jam' => $r['jam'] ?: '-', 'status' => norm_status($r['status'])];
     }
     return $out;
 }
