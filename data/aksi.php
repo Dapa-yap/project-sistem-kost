@@ -1,4 +1,3 @@
-
 <?php
 /**
  * KostKu - semua proses TULIS ke database (tambah penghuni, verifikasi bayar, booking, dst).
