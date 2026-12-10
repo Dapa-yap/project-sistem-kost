@@ -18,7 +18,7 @@ include ROOT_PATH . '/header/header.php';
 
             <h2>1. Data yang Kami Kumpulkan</h2>
             <ul>
-                <li><strong>Pengunjung/calon penghuni:</strong> nama, nomor WhatsApp, tanggal masuk (booking), serta tanggal, jam, kamar, dan catatan (jadwal kunjungan/survei).</li>
+                <li><strong>Pengunjung/calon penghuni:</strong> nama, nomor WhatsApp, tanggal masuk (booking), serta tanggal, jam, kamar, dan catatan (jadwal survey).</li>
                 <li><strong>Penghuni:</strong> nama, nomor HP, username, kata sandi, nomor kamar, tanggal masuk dan keluar, riwayat tagihan dan pembayaran, bukti pembayaran (foto), pengaduan (deskripsi dan foto), serta riwayat pengajuan pindah kamar.</li>
                 <li><strong>Teknis:</strong> cookie sesi untuk menjaga login dan keamanan form (token CSRF), serta pencatatan jumlah percobaan login/pengiriman form untuk mencegah penyalahgunaan.</li>
             </ul>
@@ -26,7 +26,7 @@ include ROOT_PATH . '/header/header.php';
 
             <h2>2. Tujuan Penggunaan</h2>
             <ul>
-                <li>Memproses booking, kunjungan, dan survei.</li>
+                <li>Memproses booking dan survey.</li>
                 <li>Membuat dan mengelola akun penghuni.</li>
                 <li>Menagih dan memverifikasi pembayaran sewa.</li>
                 <li>Menindaklanjuti pengaduan dan pindah kamar.</li>
@@ -36,7 +36,7 @@ include ROOT_PATH . '/header/header.php';
 
             <h2>3. Siapa yang Dapat Mengakses Data</h2>
             <ul>
-                <li>Data booking, kunjungan, dan penghuni hanya diakses oleh pengelola.</li>
+                <li>Data booking, survey, dan penghuni hanya diakses oleh pengelola.</li>
                 <li>Bukti pembayaran dan foto pengaduan hanya dapat dilihat oleh pengelola dan penghuni pemilik file tersebut.</li>
                 <li>Kami tidak menjual atau menyewakan data pribadi. Data hanya dibuka ke pihak lain jika diwajibkan hukum.</li>
             </ul>
@@ -49,7 +49,7 @@ include ROOT_PATH . '/header/header.php';
 
             <h2>6. Penyimpanan Data</h2>
             <ul>
-                <li>Data booking dan kunjungan disimpan selama diperlukan untuk proses pengelolaan kost.</li>
+                <li>Data booking dan survey disimpan selama diperlukan untuk proses pengelolaan kost.</li>
                 <li>Data penghuni dan riwayat pembayaran disimpan selama masa sewa dan sesudahnya untuk pencatatan keuangan dan penyelesaian sengketa.</li>
                 <li>Saat penghuni keluar, akun dinonaktifkan, tetapi riwayat tetap tersimpan.</li>
             </ul>

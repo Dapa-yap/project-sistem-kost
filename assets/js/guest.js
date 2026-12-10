@@ -114,7 +114,7 @@
                 var wa = f.get('wa');
 
                 kirim('guest/kunjungan-simpan.php', {
-                    jenis: 'survey', nama: nama, wa: wa, tgl: f.get('tgl'), jam: f.get('jam'),
+                    nama: nama, wa: wa, tgl: f.get('tgl'), jam: f.get('jam'),
                     kamar: kamar, catatan: f.get('catatan')
                 }).then(function () {
 
@@ -235,7 +235,6 @@
 
             // Kirim ke server, lalu tampilkan pop up kalau berhasil
             kirim('guest/kunjungan-simpan.php', {
-                jenis: 'survey',
                 nama: f.get('nama'),
                 wa: f.get('wa'),
                 tgl: f.get('tgl'),

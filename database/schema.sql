@@ -85,7 +85,6 @@ CREATE TABLE IF NOT EXISTS kunjungan (
     tanggal      DATE NOT NULL,
     status       VARCHAR(20) NOT NULL DEFAULT 'menunggu'  -- menunggu | dikonfirmasi | selesai | dibatalkan
 );
-ALTER TABLE kunjungan ADD COLUMN IF NOT EXISTS jenis   VARCHAR(20) NOT NULL DEFAULT 'kunjungan'; -- kunjungan | survey
 ALTER TABLE kunjungan ADD COLUMN IF NOT EXISTS no_hp   VARCHAR(20);
 ALTER TABLE kunjungan ADD COLUMN IF NOT EXISTS kamar   VARCHAR(10);
 ALTER TABLE kunjungan ADD COLUMN IF NOT EXISTS jam     VARCHAR(10);

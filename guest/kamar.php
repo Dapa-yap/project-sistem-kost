@@ -13,7 +13,7 @@ include ROOT_PATH . '/header/header.php';
             <div class="kh-hero">
                 <div class="kh-hero-text">
                     <h1>Pilihan Kamar KostKu</h1>
-                    <p>Bandingkan tipe, harga, dan ketersediaan kamar. Pilih yang paling cocok, lalu jadwalkan kunjungan.</p>
+                    <p>Bandingkan tipe, harga, dan ketersediaan kamar. Pilih yang paling cocok, lalu jadwalkan survey.</p>
                     <a href="survey.php" class="kh-cta">Jadwalkan survey</a>
                 </div>
                 <div class="kh-price">

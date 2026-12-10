@@ -5,7 +5,7 @@ require_once __DIR__ . '/../config/config.php';
 require_role('admin');
 
 $role = 'admin';
-$pageTitle = 'Kunjungan & Survey';
+$pageTitle = 'Survey';
 $pageId = 'admin-kunjungan-survey';
 $activeMenu = 'jadwal';
 
@@ -16,7 +16,7 @@ $activeMenu = 'jadwal';
  * =========================================================
  */
 
-$survey = get_kunjungan('survey');
+$survey = get_survey();
 
 
 $pageData = [

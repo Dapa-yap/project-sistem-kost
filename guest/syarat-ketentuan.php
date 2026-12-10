@@ -17,13 +17,13 @@ include ROOT_PATH . '/header/header.php';
         <article class="card legal-doc">
 
             <h2>1. Tentang KostKu</h2>
-            <p>KostKu adalah sistem informasi pengelolaan kost di Jl. Kembang Turi Gg. IIIA, Jatimulyo, Lowokwaru, Kota Malang. Layanan ini membantu calon penghuni mencari kamar, melakukan booking, dan menjadwalkan kunjungan atau survei. Penghuni dapat mengelola pembayaran, pengaduan, dan pindah kamar, sedangkan pengelola mengelola seluruh data kost.</p>
+            <p>KostKu adalah sistem informasi pengelolaan kost di Jl. Kembang Turi Gg. IIIA, Jatimulyo, Lowokwaru, Kota Malang. Layanan ini membantu calon penghuni mencari kamar, melakukan booking, dan menjadwalkan survey. Penghuni dapat mengelola pembayaran, pengaduan, dan pindah kamar, sedangkan pengelola mengelola seluruh data kost.</p>
 
             <h2>2. Jenis Pengguna</h2>
             <ul>
-                <li><strong>Pengunjung/calon penghuni:</strong> tidak memerlukan akun. Dapat melihat kamar, mengajukan booking, dan menjadwalkan kunjungan atau survei.</li>
+                <li><strong>Pengunjung/calon penghuni:</strong> tidak memerlukan akun. Dapat melihat kamar, mengajukan booking, dan menjadwalkan survey.</li>
                 <li><strong>Penghuni:</strong> akun dibuat oleh pengelola dan diberikan lewat WhatsApp. Akun tidak bisa didaftarkan sendiri.</li>
-                <li><strong>Pengelola:</strong> satu akun yang bertugas mengelola kamar, penghuni, pembayaran, pengaduan, booking, dan kunjungan.</li>
+                <li><strong>Pengelola:</strong> satu akun yang bertugas mengelola kamar, penghuni, pembayaran, pengaduan, booking, dan survey.</li>
             </ul>
 
             <h2>3. Akun dan Keamanan</h2>
@@ -43,9 +43,9 @@ include ROOT_PATH . '/header/header.php';
                 <li>Pengelola berhak menolak booking. Calon penghuni dapat memilih kamar lain.</li>
             </ul>
 
-            <h2>5. Kunjungan dan Survei</h2>
+            <h2>5. Survey</h2>
             <ul>
-                <li>Jadwal dapat diajukan Senin–Sabtu pada jam kunjungan (09.00–17.00), dan tidak boleh di tanggal yang sudah lewat.</li>
+                <li>Jadwal survey dapat diajukan Senin–Sabtu (09.00–17.00), dan tidak boleh di tanggal yang sudah lewat.</li>
                 <li>Jadwal baru berlaku setelah dikonfirmasi pengelola, dan dapat dibatalkan atau diubah oleh pengelola bila perlu.</li>
             </ul>
 
