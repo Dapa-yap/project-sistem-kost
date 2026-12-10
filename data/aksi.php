@@ -118,14 +118,89 @@ function simpan_upload($file, $prefix) {
 /* =====================================================================
    AKUN
    ===================================================================== */
-function ganti_password_saya($uid, $lama, $baru) {
-    if (strlen($baru) < 8) gagal('Kata sandi baru minimal 8 karakter.');
-    $r = db_one('SELECT password, COALESCE(wajib_ganti_password, FALSE) AS wajib_ganti_password FROM "user" WHERE id = ?', [$uid]);
-    $stored = (string) ($r['password'] ?? '');
-    $hashed = (password_get_info($stored)['algo'] ?? null) !== null;
-    $ok = $r && ($hashed ? password_verify($lama, $stored) : hash_equals($stored, $lama));
-    if (!$ok) gagal('Kata sandi lama atau sementara salah.');
-    db_exec('UPDATE "user" SET password = ?, wajib_ganti_password = FALSE WHERE id = ?', [password_hash($baru, PASSWORD_DEFAULT), $uid]);
+
+/**
+ * Ganti password penghuni.
+ *
+ * Jika wajib_ganti_password = TRUE:
+ * - Password sementara sudah diverifikasi saat login.
+ * - Password lama tidak diminta lagi.
+ *
+ * Jika wajib_ganti_password = FALSE:
+ * - Password lama wajib diverifikasi.
+ *
+ * Password baru dan konfirmasi harus sama.
+ */
+function ganti_password_saya($uid, $lama, $baru, $ulang = null) {
+    $uid = (int) $uid;
+    $lama = (string) $lama;
+    $baru = (string) $baru;
+    $ulang = (string) $ulang;
+
+    if ($uid <= 0) gagal('Akun tidak valid.');
+
+    if (strlen($baru) < 8) {
+        gagal('Kata sandi baru minimal 8 karakter.');
+    }
+
+    if ($ulang === '') {
+        gagal('Konfirmasi kata sandi wajib diisi.');
+    }
+
+    if (!hash_equals($baru, $ulang)) {
+        gagal('Kata sandi baru dan pengulangannya tidak sama.');
+    }
+
+    dalam_transaksi(function () use ($uid, $lama, $baru) {
+        // Ambil status langsung dari database.
+        // FOR UPDATE mencegah perubahan akun bersamaan saat proses berlangsung.
+        $r = db_one(
+            'SELECT id, password,
+                    COALESCE(wajib_ganti_password, FALSE) AS wajib_ganti_password
+             FROM "user"
+             WHERE id = ?
+             FOR UPDATE',
+            [$uid]
+        );
+
+        if (!$r) {
+            gagal('Akun tidak ditemukan.');
+        }
+
+        $wajibGanti = in_array(
+            strtolower((string) $r['wajib_ganti_password']),
+            ['1', 't', 'true', 'yes', 'on'],
+            true
+        );
+
+        // Password lama hanya diperlukan jika bukan proses ganti wajib.
+        if (!$wajibGanti) {
+            $stored = (string) $r['password'];
+
+            $info = password_get_info($stored);
+            $hashed = isset($info['algo']) && $info['algo'] !== null;
+
+            $benar = $hashed
+                ? password_verify($lama, $stored)
+                : hash_equals($stored, $lama);
+
+            if (!$benar) {
+                gagal('Kata sandi lama salah.');
+            }
+        }
+
+        // Simpan password baru dalam bentuk hash dan matikan kewajiban ganti.
+        db_exec(
+            'UPDATE "user"
+             SET password = ?,
+                 wajib_ganti_password = FALSE
+             WHERE id = ?',
+            [
+                password_hash($baru, PASSWORD_DEFAULT),
+                $uid
+            ]
+        );
+    });
 }
 
 /**
@@ -199,7 +274,8 @@ function tambah_penghuni($nama, $hp, $username, $password, $nomor, $tgl) {
         return (int) $u['id'];
     });
 }
-//Keluarkan penghuni
+
+// Keluarkan penghuni
 function keluarkan_penghuni($nomor, $tgl, $kondisi) {
     if (!valid_tanggal($tgl)) gagal('Tanggal keluar tidak valid.');
     if (!in_array($kondisi, ['baik', 'perbaikan'], true)) gagal('Kondisi kamar tidak valid.');
@@ -231,8 +307,9 @@ function ubah_kamar($nomor, $tipe, $ukuran, $status, $harga, array $fasilitas, $
 
         db_exec('UPDATE kamar SET tipe = ?, ukuran = ?, harga = ?, status = ? WHERE id = ?',
             [db_enum_value('kamar', 'tipe', $tipe), $ukuran, (int) $harga, db_enum_value('kamar', 'status', $status), $k['id']]);
-             foreach (['foto' => $foto, 'foto2' => $foto2] as $kolom => $file) {
-            $namaFoto = simpan_upload($file, 'kamar');   // null kalau tidak ada file
+
+        foreach (['foto' => $foto, 'foto2' => $foto2] as $kolom => $file) {
+            $namaFoto = simpan_upload($file, 'kamar');
             if (!$namaFoto) continue;
             $lama = db_one('SELECT ' . $kolom . ' AS f FROM kamar WHERE id = ?', [$k['id']]);
             db_exec('UPDATE kamar SET ' . $kolom . ' = ? WHERE id = ?', [$namaFoto, $k['id']]);
@@ -248,8 +325,10 @@ function ubah_kamar($nomor, $tipe, $ukuran, $status, $harga, array $fasilitas, $
             if (!$f) $f = db_one('INSERT INTO fasilitas (nama, kategori) VALUES (?, ?) RETURNING id', [$nama, db_enum_value('fasilitas', 'kategori', 'private')]);
             $dipilih[] = (int) $f['id'];
         }
+
         $ada = db_rows("SELECT kf.id, kf.fasilitasid FROM kamar_fasilitas kf JOIN fasilitas f ON f.id = kf.fasilitasid
                         WHERE kf.kamarid = ? AND f.kategori::text = 'private'", [$k['id']]);
+
         $adaIds = [];
         foreach ($ada as $row) {
             $adaIds[] = (int) $row['fasilitasid'];
@@ -258,8 +337,11 @@ function ubah_kamar($nomor, $tipe, $ukuran, $status, $harga, array $fasilitas, $
                 db_exec('DELETE FROM kamar_fasilitas WHERE id = ?', [$row['id']]);
             }
         }
+
         foreach ($dipilih as $fid) {
-            if (!in_array($fid, $adaIds, true)) db_exec('INSERT INTO kamar_fasilitas (kamarid, fasilitasid, status) VALUES (?, ?, ?)', [$k['id'], $fid, db_enum_value('kamar_fasilitas', 'status', 'normal')]);
+            if (!in_array($fid, $adaIds, true)) {
+                db_exec('INSERT INTO kamar_fasilitas (kamarid, fasilitasid, status) VALUES (?, ?, ?)', [$k['id'], $fid, db_enum_value('kamar_fasilitas', 'status', 'normal')]);
+            }
         }
     });
 }
@@ -277,6 +359,7 @@ function verifikasi_bayar($id, $status, $catatan = '') {
     db_exec('UPDATE pembayaran SET status = ?, catatan_tolak = ? WHERE id = ?',
         [db_enum_value('pembayaran', 'status', $status), $status === 'ditolak' ? $catatan : null, (int) $id]);
 }
+
 function ubah_aduan($id, $status, $catatan) {
     if (!in_array($status, ['diajukan', 'diproses', 'selesai'], true)) gagal('Status tidak valid.');
     if (!db_one('SELECT 1 FROM pengaduan WHERE id = ?', [(int) $id])) gagal('Pengaduan tidak ditemukan.');
@@ -326,9 +409,11 @@ function proses_pindah($id) {
 
         set_status_kamar($m['kamar_asal'], 'kosong', null);
         set_status_kamar($m['kamar_tujuan'], 'terisi', $m['userid']);
+
         // tagihan yang belum dibayar mengikuti harga kamar baru
         db_exec('UPDATE pembayaran SET kamarid = ?, jumlah = ? WHERE userid = ? AND status::text = ? AND tanggal_tagihan > CURRENT_DATE',
             [$m['kamar_tujuan'], $tujuan['harga'], $m['userid'], db_enum_value('pembayaran', 'status', 'belum')]);
+
         db_exec('UPDATE pindah_kamar SET status = ? WHERE id = ?', [db_enum_value('pindah_kamar', 'status', 'selesai'), $m['id']]);
     });
 }
@@ -355,10 +440,12 @@ function ajukan_pindah($userId, $tujuanNomor, $tgl, $alasan) {
     if (!$tujuan || $tujuan['userid'] || $tujuan['status'] !== 'kosong') gagal('Kamar tujuan tidak kosong.');
     if (db_one('SELECT 1 FROM pindah_kamar WHERE userid = ? AND status::text = ?', [$userId, db_enum_value('pindah_kamar', 'status', 'menunggu')]))
         gagal('Anda masih punya pengajuan pindah yang belum diproses.');
+
     // GROUP BY + HAVING: baris hanya muncul bila penghuni punya minimal satu tagihan (sampai hari ini) yang belum lunas
     if (db_one("SELECT userid FROM pembayaran WHERE userid = ? AND tanggal_tagihan <= CURRENT_DATE
                 GROUP BY userid HAVING COUNT(*) FILTER (WHERE lower(status::text) <> 'lunas') > 0", [$userId]))
         gagal('Tagihan bulan berjalan harus lunas sebelum mengajukan pindah.');
+
     db_exec('INSERT INTO pindah_kamar (userid, kamar_asal, kamar_tujuan, tanggal, alasan, status) VALUES (?, ?, ?, ?, ?, ?)',
         [$userId, $asal['id'], $tujuan['id'], $tgl, $alasan, db_enum_value('pindah_kamar', 'status', 'menunggu')]);
 }
@@ -369,8 +456,10 @@ function kirim_bukti($userId, $pembayaranId, $file) {
     if (!in_array(norm_status($p['s']), ['belum', 'terlambat', 'ditolak'], true)) gagal('Tagihan ini tidak bisa diberi bukti lagi.');
     $nama = simpan_upload($file, 'bukti');
     if (!$nama) gagal('Pilih foto bukti pembayaran dulu.');
+
     db_exec('UPDATE pembayaran SET status = ?, bukti_pembayaran = ?, tanggal_bayar = NOW(), catatan_tolak = NULL WHERE id = ?',
-    [db_enum_value('pembayaran', 'status', 'menunggu'), $nama, $p['id']]);
+        [db_enum_value('pembayaran', 'status', 'menunggu'), $nama, $p['id']]);
+
     return $nama;
 }
 
@@ -379,11 +468,14 @@ function kirim_bukti_semua($userId, $file) {
     $telat = db_enum_value('pembayaran', 'status', 'terlambat');
     $ada = db_one('SELECT COUNT(*) AS n FROM pembayaran WHERE userid = ? AND status::text = ?', [$userId, $telat]);
     if ((int) ($ada['n'] ?? 0) === 0) gagal('Tidak ada tagihan terlambat.');
+
     $nama = simpan_upload($file, 'bukti');
     if (!$nama) gagal('Pilih foto bukti pembayaran dulu.');
+
     $jumlah = db_exec('UPDATE pembayaran SET status = ?, bukti_pembayaran = ?, tanggal_bayar = NOW(), catatan_tolak = NULL
                        WHERE userid = ? AND status::text = ?',
         [db_enum_value('pembayaran', 'status', 'menunggu'), $nama, $userId, $telat]);
+
     return ['bukti' => $nama, 'jumlah' => $jumlah];
 }
 
@@ -393,6 +485,7 @@ function buat_aduan($userId, $deskripsi, $file) {
     $k = db_one('SELECT id FROM kamar WHERE userid = ?', [$userId]);
     if (!$k) gagal('Anda belum menempati kamar.');
     $foto = simpan_upload($file, 'aduan');
+
     db_exec('INSERT INTO pengaduan (userid, kamarid, deskripsi, foto, tanggal_pengaduan, status) VALUES (?, ?, ?, ?, CURRENT_DATE, ?)',
         [$userId, $k['id'], $deskripsi, $foto, db_enum_value('pengaduan', 'status', 'diajukan')]);
 }
@@ -403,14 +496,18 @@ function buat_aduan($userId, $deskripsi, $file) {
 function buat_booking($nomor, $nama, $wa, $tglMasuk) {
     $nama = trim((string) $nama); $wa = trim((string) $wa);
     if ($nama === '' || !valid_hp($wa) || !valid_tanggal($tglMasuk) || $tglMasuk < date('Y-m-d')) gagal('Data booking belum lengkap atau tidak valid.');
+
     return dalam_transaksi(function () use ($nomor, $nama, $wa, $tglMasuk) {
         $k = kamar_row($nomor, true);
         if (!$k || $k['userid'] || $k['status'] !== 'kosong') gagal('Kamar ini sudah tidak tersedia.');
+
         $ada = db_one('SELECT id FROM booking WHERE kamarid = ? AND no_hp = ? AND status::text = ?', [$k['id'], $wa, db_enum_value('booking', 'status', 'menunggu')]);
-        if ($ada) return (int) $ada['id'];                // jangan buat pengajuan ganda
+        if ($ada) return (int) $ada['id'];
+
         $b = db_one('INSERT INTO booking (calon_penghuni, kamarid, tgl_booking, batas_waktu, status, no_hp, tgl_masuk)
                      VALUES (?, ?, CURRENT_DATE, CURRENT_DATE + 3, ?, ?, ?) RETURNING id',
             [$nama, $k['id'], db_enum_value('booking', 'status', 'menunggu'), $wa, $tglMasuk]);
+
         return (int) $b['id'];
     });
 }
@@ -420,11 +517,15 @@ function buat_survey($nama, $wa, $tgl, $jam, $kamar, $catatan) {
     if ($nama === '' || ($wa !== '' && !valid_hp($wa)) || !valid_tanggal($tgl)) gagal('Data wajib belum lengkap atau tidak valid.');
     if ($tgl < date('Y-m-d')) gagal('Tanggal tidak boleh di masa lalu.');
     if ((int) date('w', strtotime($tgl)) === 0) gagal('Survey hanya Senin–Sabtu.');
+
     $kamar = trim((string) $kamar);
     if ($kamar !== '' && !kamar_row($kamar)) gagal('Kamar tidak ditemukan.');
+
     $jam = preg_match('/^\d{2}:\d{2}$/', (string) $jam) ? $jam : null;
     if ($jam !== null && $tgl === date('Y-m-d') && $jam <= date('H:i')) gagal('Jam yang dipilih sudah lewat. Silakan pilih jam lain atau tanggal lain.');
+
     $r = db_one('INSERT INTO kunjungan (nama, tanggal, status, no_hp, kamar, jam, catatan) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id_kunjungan',
                 [$nama, $tgl, db_enum_value('kunjungan', 'status', 'menunggu'), $wa ?: null, $kamar ?: null, $jam, trim((string) $catatan) ?: null]);
+
     return (int) $r['id_kunjungan'];
 }

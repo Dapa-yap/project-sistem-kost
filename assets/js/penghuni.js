@@ -1,11 +1,12 @@
 
 /* =========================================================
    KostKu - penghuni.js
-   Dashboard (pindah kamar), pembayaran (bukti transfer), pengaduan.
-   Semua disimpan lewat api/penghuni.php.
+   Dashboard, pembayaran, pengaduan, dan pengaturan akun.
+   Semua aksi disimpan lewat api/penghuni.php.
    ========================================================= */
 (function () {
     'use strict';
+
     var $ = KK.$, $$ = KK.$$;
     var page = document.body.dataset.page;
     var DATA = window.KOSTKU_DATA || {};
@@ -55,51 +56,83 @@
         });
     }
 
-    /* ---------- Dashboard: akun (ganti WA & kata sandi) ---------- */
+    /* ---------- Akun: ganti WA dan kata sandi ---------- */
     function initAkun() {
         var hpForm = $('#hp-form');
 
-        if (hpForm) hpForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (!KK.validate(hpForm)) return;
+        if (hpForm) {
+            hpForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!KK.validate(hpForm)) return;
 
-            KK.api('penghuni', 'ganti_hp', {
-                hp: new FormData(hpForm).get('hp')
-            }).then(function () {
-                KK.reloadWith({
-                    title: 'Nomor diperbarui',
-                    text: 'Nomor WhatsApp Anda sudah diganti.'
-                });
-            }).catch(fail);
-        });
-
-        var pwForm = $('#pw-form');
-
-        if (pwForm && pwForm.dataset.forceChange === '1') {
-            KK.openModal('modal-pw');
-            $('#pw-lama').setAttribute('placeholder', 'Masukkan password sementara');
+                KK.api('penghuni', 'ganti_hp', {
+                    hp: new FormData(hpForm).get('hp')
+                }).then(function () {
+                    KK.reloadWith({
+                        title: 'Nomor diperbarui',
+                        text: 'Nomor WhatsApp Anda sudah diganti.'
+                    });
+                }).catch(fail);
+            });
         }
 
-        if (pwForm) pwForm.addEventListener('submit', function (e) {
+        var pwForm = $('#pw-form');
+        if (!pwForm) return;
+
+        // Status ini hanya untuk mengatur tampilan dan data yang dikirim.
+        // Backend tetap wajib memeriksa status wajib_ganti_password dari database.
+        var forceChange = pwForm.dataset.forceChange === '1';
+
+        // Jika wajib ganti password, modal langsung dibuka.
+        // Password sementara sudah diperiksa ketika login.
+        if (forceChange) {
+            KK.openModal('modal-pw');
+        }
+
+        pwForm.addEventListener('submit', function (e) {
             e.preventDefault();
+
             if (!KK.validate(pwForm)) return;
 
             var f = new FormData(pwForm);
+            var passwordBaru = String(f.get('baru') || '');
+            var passwordUlang = String(f.get('ulang') || '');
 
-            if (f.get('baru') !== f.get('ulang')) {
-                KK.toast('Kata sandi baru dan pengulangannya tidak sama', 'error');
+            if (passwordBaru.length < 8) {
+                KK.toast('Kata sandi baru minimal 8 karakter.', 'error');
                 return;
             }
 
-            KK.api('penghuni', 'ganti_password', {
-                lama: f.get('lama'),
-                baru: f.get('baru')
-            }).then(function () {
-                KK.reloadWith({
-                    title: 'Kata sandi diganti',
-                    text: 'Gunakan kata sandi baru saat login berikutnya.'
+            if (passwordBaru !== passwordUlang) {
+                KK.toast('Kata sandi baru dan pengulangannya tidak sama.', 'error');
+                return;
+            }
+
+            var dataPassword = {
+                baru: passwordBaru,
+                ulang: passwordUlang
+            };
+
+            // Penggantian password biasa tetap meminta password lama.
+            // Penggantian wajib setelah reset tidak meminta password lama lagi.
+            if (!forceChange) {
+                dataPassword.lama = f.get('lama');
+            }
+
+            var btn = $('button[type="submit"]', pwForm);
+            if (btn) btn.disabled = true;
+
+            KK.api('penghuni', 'ganti_password', dataPassword)
+                .then(function () {
+                    KK.reloadWith({
+                        title: 'Kata sandi berhasil diganti',
+                        text: 'Kata sandi baru Anda sudah tersimpan. Silakan gunakan kata sandi baru untuk login berikutnya.'
+                    });
+                })
+                .catch(function (err) {
+                    if (btn) btn.disabled = false;
+                    fail(err);
                 });
-            }).catch(fail);
         });
     }
 
@@ -127,14 +160,20 @@
             }).pop();
 
             $('#stat-lunas').textContent = KK.rupiah(
-                lunas.reduce(function (a, r) { return a + r.jumlah; }, 0)
+                lunas.reduce(function (a, r) {
+                    return a + r.jumlah;
+                }, 0)
             );
-            $('#stat-lunas-note').textContent = lunas.length + ' pembayaran lunas';
+
+            $('#stat-lunas-note').textContent =
+                lunas.length + ' pembayaran lunas';
 
             var today = new Date(new Date().toDateString());
+
             var telat = rows.filter(function (r) {
                 return r.status === 'terlambat';
             });
+
             var banner = $('#late-banner');
 
             if (banner) {
@@ -142,17 +181,23 @@
 
                 if (telat.length) {
                     var q = telat[telat.length - 1].jatuh_tempo.split('-');
-                    var hari = Math.max(0, Math.floor(
-                        (today - new Date(+q[0], +q[1] - 1, +q[2])) / 86400000
-                    ));
+
+                    var hari = Math.max(
+                        0,
+                        Math.floor(
+                            (today - new Date(+q[0], +q[1] - 1, +q[2])) / 86400000
+                        )
+                    );
 
                     $('#late-banner-title').textContent =
                         'Anda memiliki ' + telat.length + ' tagihan terlambat';
 
                     $('#late-banner-sub').textContent =
-                        'Total ' + KK.rupiah(telat.reduce(function (a, r) {
+                        'Total ' +
+                        KK.rupiah(telat.reduce(function (a, r) {
                             return a + r.jumlah;
-                        }, 0)) + ' · terlambat paling lama ' + hari +
+                        }, 0)) +
+                        ' · terlambat paling lama ' + hari +
                         ' hari. Segera lunasi dan unggah bukti pembayaran.';
                 }
             }
@@ -162,15 +207,18 @@
                 $('#stat-aktif-note').textContent = 'Periode ' + aktif.periode;
 
                 var p = aktif.jatuh_tempo.split('-');
+
                 $('#stat-tempo').textContent =
-                    (+p[2]) + ' ' + KK.fmtDate(aktif.jatuh_tempo).split(' ')[1].slice(0, 3);
+                    (+p[2]) + ' ' +
+                    KK.fmtDate(aktif.jatuh_tempo).split(' ')[1].slice(0, 3);
 
                 var days = Math.ceil(
                     (new Date(+p[0], +p[1] - 1, +p[2]) -
-                    new Date(new Date().toDateString())) / 86400000
+                        new Date(new Date().toDateString())) / 86400000
                 );
 
-                $('#stat-tempo-note').textContent = 'Sisa ' + Math.max(0, days) + ' hari';
+                $('#stat-tempo-note').textContent =
+                    'Sisa ' + Math.max(0, days) + ' hari';
             } else {
                 $('#stat-aktif').textContent = 'Rp 0';
                 $('#stat-aktif-note').textContent = 'Tidak ada tagihan aktif';
@@ -181,7 +229,9 @@
 
         function updateRowUI(tr, d) {
             tr.dataset.status = d.status;
-            $('.col-status', tr).innerHTML = KK.badge('bayar', d.status);
+
+            $('.col-status', tr).innerHTML =
+                KK.badge('bayar', d.status);
 
             $('.bukti', tr).innerHTML = d.bukti
                 ? '<a class="file" data-act="foto" href="' +
@@ -287,6 +337,7 @@
 
             var tr = btn.closest('tr');
             var act = btn.dataset.act;
+
             modeSemua = false;
 
             if (act === 'bayar') openBayar(tr);
@@ -302,30 +353,33 @@
 
         var lateBtn = $('#late-banner-btn');
 
-        if (lateBtn) lateBtn.addEventListener('click', function () {
-            var trs = barisTelat();
-            if (!trs.length) return;
+        if (lateBtn) {
+            lateBtn.addEventListener('click', function () {
+                var trs = barisTelat();
+                if (!trs.length) return;
 
-            var tertua = trs[trs.length - 1];
+                var tertua = trs[trs.length - 1];
 
-            if (trs.length === 1) {
-                modeSemua = false;
-                openBayar(tertua);
-                return;
-            }
+                if (trs.length === 1) {
+                    modeSemua = false;
+                    openBayar(tertua);
+                    return;
+                }
 
-            var dt = rowData(tertua);
+                var dt = rowData(tertua);
 
-            $('#mpb-sub').textContent =
-                'Anda punya ' + trs.length + ' tagihan terlambat. Mau dibayar bagaimana?';
+                $('#mpb-sub').textContent =
+                    'Anda punya ' + trs.length +
+                    ' tagihan terlambat. Mau dibayar bagaimana?';
 
-            $('#pc-bulanan-periode').textContent = dt.periode;
-            $('#pc-bulanan-jumlah').textContent = KK.rupiah(dt.jumlah);
-            $('#pc-semua-n').textContent = trs.length;
-            $('#pc-semua-total').textContent = KK.rupiah(totalTelat());
+                $('#pc-bulanan-periode').textContent = dt.periode;
+                $('#pc-bulanan-jumlah').textContent = KK.rupiah(dt.jumlah);
+                $('#pc-semua-n').textContent = trs.length;
+                $('#pc-semua-total').textContent = KK.rupiah(totalTelat());
 
-            KK.openModal('modal-pilih-bayar');
-        });
+                KK.openModal('modal-pilih-bayar');
+            });
+        }
 
         $('#pc-bulanan').addEventListener('click', function () {
             var trs = barisTelat();
@@ -348,6 +402,7 @@
         $('#mrk-copy').addEventListener('click', function () {
             var no = $('#mrk-number').textContent.replace(/\s+/g, '');
             var el = document.createElement('span');
+
             el.setAttribute('data-copy', no);
             document.body.appendChild(el);
             el.click();
@@ -365,6 +420,7 @@
             e.preventDefault();
 
             var input = form.querySelector('input[type=file]');
+
             if (!input.files.length) {
                 KK.toast('Pilih foto bukti pembayaran dulu', 'error');
                 return;
@@ -419,7 +475,8 @@
 
                 KK.success(
                     'Bukti terkirim',
-                    'Pembayaran ' + d.periode + ' sedang menunggu verifikasi pengelola.',
+                    'Pembayaran ' + d.periode +
+                    ' sedang menunggu verifikasi pengelola.',
                     'Tutup'
                 );
 
@@ -442,10 +499,12 @@
     /* ---------- Pengaduan ---------- */
     function initPengaduan() {
         var form = $('#aduan-form');
-        var list = $('#aduan-list');
+
+        if (!form) return;
 
         form.addEventListener('submit', function (e) {
             e.preventDefault();
+
             if (!KK.validate(form)) return;
 
             var btn = $('button[type=submit]', form);
@@ -473,4 +532,5 @@
         if (page === 'penghuni-pembayaran') initPembayaran();
         if (page === 'penghuni-pengaduan') initPengaduan();
     });
+
 })();
