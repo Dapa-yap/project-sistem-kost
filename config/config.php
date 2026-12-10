@@ -59,10 +59,11 @@ function logout_user() {
 function refresh_session_user() {
     $u = current_user();
     if (!$u) return null;
-    $r = db_one('SELECT u.nama, COALESCE(u.aktif, TRUE) AS aktif, k.nomor_kamar
+    $r = db_one('SELECT u.nama, COALESCE(u.aktif, TRUE) AS aktif, COALESCE(u.wajib_ganti_password, FALSE) AS wajib_ganti_password, k.nomor_kamar
                  FROM "user" u LEFT JOIN kamar k ON k.userid = u.id WHERE u.id = ?', [$u['id']]);
     if (!$r || !$r['aktif']) { logout_user(); return null; }
     $_SESSION['user']['nama'] = $r['nama'];
+    $_SESSION['user']['wajib_ganti_password'] = in_array(strtolower((string) $r['wajib_ganti_password']), ['1', 't', 'true', 'yes', 'on'], true);
     if ($r['nomor_kamar']) $_SESSION['user']['kamar'] = $r['nomor_kamar']; else unset($_SESSION['user']['kamar']);
     return $_SESSION['user'];
 }
@@ -71,6 +72,9 @@ function require_role($role) {
     $u = refresh_session_user();
     if (!$u || $u['role'] !== $role) {
         redirect('guest/login.php?role=' . $role);
+    }
+    if ($role === 'penghuni' && !empty($u['wajib_ganti_password']) && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'profil.php') {
+        redirect('penghuni/profil.php?ganti_password=1');
     }
     if ($role === 'penghuni' && empty($u['kamar'])) {
         logout_user();

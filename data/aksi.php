@@ -1,3 +1,4 @@
+
 <?php
 /**
  * KostKu - semua proses TULIS ke database (tambah penghuni, verifikasi bayar, booking, dst).
@@ -120,12 +121,49 @@ function simpan_upload($file, $prefix) {
    ===================================================================== */
 function ganti_password_saya($uid, $lama, $baru) {
     if (strlen($baru) < 8) gagal('Kata sandi baru minimal 8 karakter.');
-    $r = db_one('SELECT password FROM "user" WHERE id = ?', [$uid]);
+    $r = db_one('SELECT password, COALESCE(wajib_ganti_password, FALSE) AS wajib_ganti_password FROM "user" WHERE id = ?', [$uid]);
     $stored = (string) ($r['password'] ?? '');
     $hashed = (password_get_info($stored)['algo'] ?? null) !== null;
     $ok = $r && ($hashed ? password_verify($lama, $stored) : hash_equals($stored, $lama));
-    if (!$ok) gagal('Kata sandi lama salah.');
-    db_exec('UPDATE "user" SET password = ? WHERE id = ?', [password_hash($baru, PASSWORD_DEFAULT), $uid]);
+    if (!$ok) gagal('Kata sandi lama atau sementara salah.');
+    db_exec('UPDATE "user" SET password = ?, wajib_ganti_password = FALSE WHERE id = ?', [password_hash($baru, PASSWORD_DEFAULT), $uid]);
+}
+
+/**
+ * Reset password penghuni oleh pengelola.
+ * Password sementara dibuat manual oleh pengelola.
+ */
+function reset_password_penghuni($uid, $password) {
+    $uid = (int) $uid;
+    $password = trim((string) $password);
+
+    if ($uid <= 0) gagal('ID penghuni tidak valid.');
+    if ($password === '') gagal('Password sementara wajib diisi.');
+    if (strlen($password) < 8) gagal('Password sementara minimal 8 karakter.');
+
+    $u = db_one(
+        'SELECT id, nama
+         FROM "user"
+         WHERE id = ?
+           AND role::text = ?
+           AND COALESCE(aktif, TRUE) = TRUE',
+        [$uid, 'penghuni']
+    );
+
+    if (!$u) gagal('Data penghuni tidak ditemukan atau akun tidak aktif.');
+
+    db_exec(
+        'UPDATE "user"
+         SET password = ?,
+             wajib_ganti_password = TRUE
+         WHERE id = ?',
+        [password_hash($password, PASSWORD_DEFAULT), $uid]
+    );
+
+    return [
+        'success' => true,
+        'nama' => $u['nama']
+    ];
 }
 
 function ganti_hp_saya($uid, $hp) {

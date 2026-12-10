@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/../config/config.php';
 require_role('admin');
@@ -42,7 +43,7 @@ include ROOT_PATH . '/header/header.php';
                             <td class="c-tipe nowrap">Lantai <?= (int) $p['lantai'] ?> · <?= e($p['tipe']) ?></td>
                             <td class="nowrap"><?= e(tgl($p['masuk'])) ?></td>
                             <td class="nowrap"><?= e($p['hp']) ?></td>
-                            <td><div class="actions"><button class="btn btn-outline btn-sm" type="button" data-act="detail">Detail</button><button class="btn btn-outline btn-sm" type="button" data-act="keluar">Keluarkan</button></div></td>
+                            <td><div class="actions"><button class="btn btn-outline btn-sm" type="button" data-act="detail">Detail</button><button class="btn btn-outline btn-sm" type="button" data-act="reset-password">Reset Password</button><button class="btn btn-outline btn-sm" type="button" data-act="keluar">Keluarkan</button></div></td>
                         </tr>
                     <?php endforeach; ?>
                     <tr data-empty class="empty-row <?= $penghuni ? 'hidden' : '' ?>"><td colspan="7">Tidak ada penghuni yang cocok.</td></tr>
@@ -123,6 +124,41 @@ include ROOT_PATH . '/header/header.php';
         </div>
         <div class="modal-info" id="md2-info"></div>
         <div class="modal-foot"><button class="btn btn-primary" type="button" data-close>Tutup</button></div>
+    </div>
+</div>
+
+<!-- Modal: reset password penghuni -->
+<div class="modal-overlay" id="modal-reset-password">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mrp-title">
+        <div class="modal-head">
+            <div>
+                <h3 id="mrp-title">Reset Password Penghuni</h3>
+                <p id="mrp-sub">Buat password sementara untuk penghuni.</p>
+            </div>
+            <button class="modal-x" type="button" data-close aria-label="Tutup"><?= icon('x', 16) ?></button>
+        </div>
+
+        <div class="alert alert-info">
+            Masukkan password sementara minimal 8 karakter. Berikan password ini secara manual kepada penghuni.
+        </div>
+
+        <div class="field">
+            <label for="rp-temp">Password sementara</label>
+            <input
+                class="input"
+                id="rp-temp"
+                type="text"
+                placeholder="Masukkan password sementara"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="modal-foot">
+            <button class="btn btn-ghost" type="button" data-close>Batal</button>
+            <button class="btn btn-accent" id="rp-copy" type="button">
+                Simpan Password
+            </button>
+        </div>
     </div>
 </div>
 

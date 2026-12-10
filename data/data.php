@@ -91,6 +91,7 @@ function find_user($username, $password, $role = null) {
         'SELECT u.id, u.role::text AS role,
                 u.username, u.password, u.nama,
                 COALESCE(u.aktif, TRUE) AS aktif,
+                COALESCE(u.wajib_ganti_password, FALSE) AS wajib_ganti_password,
                 k.nomor_kamar
          FROM "user" u
          LEFT JOIN kamar k ON k.userid = u.id
@@ -141,6 +142,7 @@ function find_user($username, $password, $role = null) {
         'username' => $r['username'],
         'role' => $dbRole,
         'nama' => $r['nama'],
+        'wajib_ganti_password' => in_array(strtolower((string) $r['wajib_ganti_password']), ['1', 't', 'true', 'yes', 'on'], true),
         'label' => $dbRole === 'admin'
             ? 'Pengelola'
             : 'Penghuni'

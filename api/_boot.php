@@ -21,6 +21,9 @@ function api_guard($role) {
     $u = refresh_session_user();
     if (!$u) api_fail('Sesi berakhir. Silakan masuk lagi.', 401);
     if ($u['role'] !== $role) api_fail('Anda tidak punya akses untuk aksi ini.', 403);
+    if ($role === 'penghuni' && !empty($u['wajib_ganti_password']) && (($_POST['aksi'] ?? '') !== 'ganti_password')) {
+        api_fail('Silakan ganti password sementara terlebih dahulu.', 403);
+    }
     $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf'] ?? '');
     if (!csrf_valid($token)) api_fail('Permintaan tidak valid. Muat ulang halaman lalu coba lagi.', 419);
     return $u;
