@@ -1,4 +1,3 @@
-
 <?php
 /** Endpoint pengelola. POST: aksi=<nama>&csrf=... */
 require_once __DIR__ . '/_boot.php';

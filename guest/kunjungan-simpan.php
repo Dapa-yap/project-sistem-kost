@@ -1,5 +1,5 @@
 <?php
-/** Menyimpan jadwal kunjungan / survey dari pengunjung. Balasan JSON. */
+/** Menyimpan jadwal survey dari pengunjung. Balasan JSON. */
 require_once __DIR__ . '/../config/config.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -17,8 +17,7 @@ if (!throttle_ok('jadwal', 10, 10)) {
 }
 
 try {
-    buat_kunjungan(
-        ($_POST['jenis'] ?? '') === 'survey' ? 'survey' : 'kunjungan',
+    buat_survey(
         $_POST['nama'] ?? '', $_POST['wa'] ?? '', $_POST['tgl'] ?? '',
         $_POST['jam'] ?? '', $_POST['kamar'] ?? '', $_POST['catatan'] ?? ''
     );

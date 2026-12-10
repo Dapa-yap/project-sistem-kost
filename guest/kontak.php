@@ -9,7 +9,7 @@ include ROOT_PATH . '/header/header.php';
     <section class="page-head is-center">
         <div class="container">
             <h1>Hubungi Kami</h1>
-            <p>Hubungi kami untuk menjadwalkan kunjungan atau bertanya.</p>
+            <p>Hubungi kami untuk menjadwalkan survey atau bertanya.</p>
         </div>
     </section>
 
