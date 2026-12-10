@@ -416,8 +416,8 @@ button {
 }
 
 .badge-soft-green {
-    background: var(--green-soft);
-    color: #047857;
+    background: var(--green);
+    color: #ffffff;
 }
 
 /* Pada tabel/list, status bayar/aduan memakai gaya "soft" */
@@ -425,8 +425,8 @@ button {
 .table .badge-green,
 .list-item .badge-green,
 .panel .badge-green {
-    background: var(--green-soft);
-    color: #047857;
+    background: var(--green);
+    color: #ffffff;
 }
 
 .table .badge-grey {
@@ -1118,9 +1118,10 @@ button {
     font-size: 14px;
 }
 
-.modal-info span {
+.modal-info span:not(.badge) {
     color: var(--muted);
 }
+
 
 .modal-info strong {
     text-align: right;
