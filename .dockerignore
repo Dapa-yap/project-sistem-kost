@@ -4,6 +4,7 @@
 *.env
 *.sql
 dump-*
-uploads/*
+uploads/bukti-*
+uploads/aduan-*
 vendor/
 README.md
