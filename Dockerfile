@@ -23,7 +23,10 @@ RUN printf '<Directory /var/www/html/uploads>\n  <FilesMatch "^(bukti|aduan)-">\
     && a2enconf kostku
 
 COPY . /var/www/html/
-RUN mkdir -p /var/www/html/uploads \
+# Simpan salinan foto kamar bawaan. Kalau uploads/ dipasangi Railway Volume (kosong di awal),
+# start.sh menyalinnya ke volume saat pertama jalan.
+RUN mkdir -p /var/www/html/uploads /opt/uploads-seed \
+    && (cp -a /var/www/html/uploads/. /opt/uploads-seed/ 2>/dev/null || true) \
     && chown -R www-data:www-data /var/www/html/uploads
 
 # Apache harus mendengarkan di port dari variabel PORT

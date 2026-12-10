@@ -3,5 +3,6 @@ vendor/
 *.env
 *.sql
 dump-*
-uploads/*
+uploads/bukti-*
+uploads/aduan-*
 !uploads/.gitkeep

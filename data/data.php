@@ -241,7 +241,6 @@ function get_aturan() {
     return [
         'Tamu dibatasi hingga pukul 21.00',
         'Jaga ketenangan setelah pukul 22.00',
-        'Bersihkan dapur setelah dipakai',
         'Parkir hanya di area yang ditentukan',
         'Lapor kerusakan ke pengelola',
     ];
