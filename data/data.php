@@ -528,12 +528,12 @@ function get_booking() {
 
 /* ---------- Survey ---------- */
 function get_survey() {
-    $rows = db_rows('SELECT id_kunjungan, nama, no_hp, kamar, tanggal, jam, catatan, status::text AS status
+    $rows = db_rows('SELECT id_kunjungan, nama, no_hp, tanggal, jam, status::text AS status
                      FROM kunjungan ORDER BY tanggal DESC, id_kunjungan DESC');
     $out = [];
     foreach ($rows as $r) {
-        $out[] = ['id' => (int) $r['id_kunjungan'], 'nama' => $r['nama'], 'hp' => $r['no_hp'] ?: '', 'kamar' => $r['kamar'] ?: '',
-                  'tanggal' => $r['tanggal'], 'jam' => $r['jam'] ?: '-', 'catatan' => (string) $r['catatan'], 'status' => norm_status($r['status'])];
+        $out[] = ['id' => (int) $r['id_kunjungan'], 'nama' => $r['nama'], 'hp' => $r['no_hp'] ?: '',
+                  'tanggal' => $r['tanggal'], 'jam' => $r['jam'] ?: '-', 'status' => norm_status($r['status'])];
     }
     return $out;
 }
