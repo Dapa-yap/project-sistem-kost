@@ -1,4 +1,3 @@
-
 /* =========================================================
    KostKu - admin.js
    Dashboard, kamar, penghuni, pembayaran, pengaduan, booking,
@@ -642,11 +641,6 @@
                 var tgl = x.tanggal || x.tgl || '';
                 var hp = x.hp || x.wa || '';
 
-                var wa = hp
-                    ? 'https://wa.me/' +
-                        String(hp).replace(/\D+/g, '').replace(/^0/, '62')
-                    : '';
-
                 var html =
                     '<div class="kv">' +
                     '<div class="kv-item"><small>Nama</small><strong>' +
@@ -672,21 +666,6 @@
                         '" type="button" data-ks-aksi="' + a[0] + '">' +
                         a[1] + '</button>';
                 }).join('');
-
-                if (wa && (
-                    x.status === 'menunggu' ||
-                    x.status === 'dikonfirmasi'
-                )) {
-                    var pesan = 'Halo ' + x.nama +
-                        ', jadwal survey kost Anda pada ' +
-                        (tgl ? short(tgl) : '') +
-                        (x.jam ? ' pukul ' + x.jam : '') +
-                        ' kami konfirmasi. Silakan datang sesuai jadwal. Terima kasih.';
-
-                    tombol = '<a class="btn btn-outline" target="_blank" rel="noopener" href="' +
-                        wa + '?text=' + encodeURIComponent(pesan) +
-                        '">Hubungi via WhatsApp</a>' + tombol;
-                }
 
                 if (tombol) {
                     html += '<div class="side-actions">' +
