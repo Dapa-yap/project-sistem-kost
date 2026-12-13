@@ -69,11 +69,7 @@ $lain = array_slice($lain, 0, 3);
    BOOKING
    ========================================================= */
 
-$bookingSaya = $_SESSION['booking_guest'] ?? null;
 
-$punyaPengajuan =
-    is_array($bookingSaya) &&
-    ($bookingSaya['status'] ?? '') === 'menunggu';
 
 include ROOT_PATH . '/header/header.php';
 ?>
@@ -478,16 +474,7 @@ include ROOT_PATH . '/header/header.php';
             </div>
 
 
-            <?php if ($punyaPengajuan): ?>
-
-                <a
-                    class="btn btn-accent"
-                    href="<?= url('guest/status.php') ?>"
-                >
-                    Lihat Status Booking
-                </a>
-
-            <?php else: ?>
+            
 
                 <button
                     class="btn btn-accent"
@@ -498,21 +485,15 @@ include ROOT_PATH . '/header/header.php';
                     Booking Kamar
                 </button>
 
-            <?php endif; ?>
+            
 
 
             <p class="book-note">
 
                 <?=
-                    $punyaPengajuan
-                    ? 'Anda masih punya pengajuan booking (Kamar ' .
-                      e($bookingSaya['kamar']) . ').'
-                    : (
-                        $bisaBooking
+                    $bisaBooking
                         ? 'Booking gratis. Kamar ditahan 3 hari.'
-                        : 'Kamar ini sedang tidak tersedia.'
-                    )
-                ?>
+                        : 'Kamar ini sedang tidak tersedia.' ?>
 
             </p>
 

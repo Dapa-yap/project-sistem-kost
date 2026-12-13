@@ -71,12 +71,32 @@
 
         /* ---------- Booking ---------- */
         if (bookingForm) {
-            // Form dikirim ke guest/booking-simpan.php (POST),
-            // lalu diarahkan ke halaman Status
             bookingForm.addEventListener('submit', function (e) {
-                if (!KK.validate(bookingForm)) {
-                    e.preventDefault();
-                }
+                e.preventDefault();
+                if (!KK.validate(bookingForm)) return;
+
+                var f = new FormData(bookingForm);
+                var nama = f.get('nama');
+                var wa = f.get('wa');
+                var tglMasuk = f.get('tgl');
+                var btn = bookingForm.querySelector('[type="submit"]');
+                if (btn) btn.disabled = true;
+
+                kirim('guest/booking-simpan.php', {
+                    kamar: f.get('kamar'), nama: nama, wa: wa, tgl: tglMasuk
+                }).then(function () {
+                    KK.closeModal('modal-booking');
+                    KK.resetForm(bookingForm);
+
+                    KK.dialog({
+                        type: 'success',
+                        title: 'Booking berhasil',
+                        text: 'Pengajuan booking Kamar ' + kamar + ' sudah diterima. Pengelola akan menghubungi Anda lewat WhatsApp ' + wa + '.',
+                        actions: [{ label: 'Oke', cls: 'btn-accent' }]
+                    });
+                }).catch(gagal).then(function () {
+                    if (btn) btn.disabled = false;
+                });
             });
         }
 

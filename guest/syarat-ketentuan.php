@@ -37,7 +37,7 @@ include ROOT_PATH . '/header/header.php';
             <h2>4. Booking Kamar</h2>
             <ul>
                 <li>Booking hanya bisa dilakukan untuk kamar berstatus kosong, dengan data yang benar (nama, nomor WhatsApp aktif, dan tanggal masuk yang belum lewat).</li>
-                <li>Booking <strong>belum final</strong> sebelum disetujui pengelola. Statusnya dapat dicek di menu <a href="<?= url('guest/status.php') ?>">Cek Status Pengajuan</a>.</li>
+                <li>Booking <strong>belum final</strong> sebelum disetujui pengelola. Pengelola akan mengonfirmasi lewat WhatsApp.</li>
                 <li>Booking yang menunggu diberi batas waktu 3 hari. Jika disetujui, kamar ditahan 3 hari sejak persetujuan (atau sampai tanggal masuk, mana yang lebih lama).</li>
                 <li>Booking yang melewati batas waktu menjadi <strong>kedaluwarsa</strong> dan kamar dilepas kembali agar bisa dipesan orang lain.</li>
                 <li>Pengelola berhak menolak booking. Calon penghuni dapat memilih kamar lain.</li>

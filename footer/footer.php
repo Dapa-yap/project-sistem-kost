@@ -68,11 +68,6 @@ $role = $role ?? 'guest';
                                 Login Pengelola
                             </a>
                         </li>
-                        <li>
-                            <a href="<?= url('guest/status.php') ?>">
-                                Cek Status Pengajuan
-                            </a>
-                        </li>
                     </ul>
                 </div>
 

@@ -5,7 +5,6 @@ $menu = [
     'kamar'      => ['Daftar Kamar', 'guest/kamar.php'],
     'fasilitas'  => ['Fasilitas',    'guest/fasilitas.php'],
     'kontak'     => ['Kontak',       'guest/kontak.php'],
-    'status'     => ['Status',       'guest/status.php'],
     'survey'     => ['Survey',       'guest/survey.php'],
 ];
 $u = current_user();

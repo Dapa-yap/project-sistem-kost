@@ -1,21 +1,39 @@
 <?php
-/** Menyimpan pengajuan booking calon penghuni ke database, lalu menampilkan halaman status. */
+/** Menyimpan pengajuan booking calon penghuni ke database. Balasan JSON (pop up sukses ditangani guest.js). */
 require_once __DIR__ . '/../config/config.php';
 
-// "Hapus pengajuan" = hanya melupakan pengajuan di perangkat ini (data di database tetap ada)
-if (($_GET['aksi'] ?? '') === 'batal') {
-    unset($_SESSION['booking_guest']);
-    redirect('guest/status.php');
+header('Content-Type: application/json; charset=utf-8');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['ok' => false, 'error' => 'Metode request tidak diizinkan.']);
+    exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect('guest/kamar.php');
+if (!throttle_ok('booking', 10, 10)) {
+    http_response_code(429);
+    echo json_encode(['ok' => false, 'error' => 'Terlalu banyak pengiriman. Coba lagi beberapa menit lagi.']);
+    exit;
+}
 
-$id = $_POST['kamar'] ?? '';
 try {
-    $bookingId = buat_booking($id, $_POST['nama'] ?? '', $_POST['wa'] ?? '', $_POST['tgl'] ?? '');
-} catch (AksiError $e) {
-    redirect('guest/detail.php?id=' . urlencode($id) . '&error=1');
-}
+    $id    = $_POST['kamar'] ?? '';
+    $nama  = trim((string) ($_POST['nama'] ?? ''));
+    $wa    = trim((string) ($_POST['wa'] ?? ''));
+    $tgl   = $_POST['tgl'] ?? '';
 
-$_SESSION['booking_guest'] = $bookingId;
-redirect('guest/status.php?baru=1');
+    buat_booking($id, $nama, $wa, $tgl);
+    throttle_hit('booking');
+
+    echo json_encode([
+        'ok'      => true,
+        'message' => 'Booking berhasil dikirim.',
+    ]);
+} catch (AksiError $e) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+} catch (Throwable $e) {
+    error_log('[KostKu] booking: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'Terjadi kesalahan pada server.']);
+}
