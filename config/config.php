@@ -22,8 +22,8 @@ define('BASE_URL', ($docRoot !== '' && strpos($appRoot, $docRoot) === 0) ? subst
 define('APP_NAME', 'KostKu');
 
 /* Rekening tujuan pembayaran sewa (tampil di halaman Pembayaran penghuni). UBAH sesuai rekening pengelola. */
-define('BANK_NAMA',      getenv('BANK_NAMA')      ?: 'BCA');
-define('BANK_REKENING',  getenv('BANK_REKENING')  ?: '123 456 7890');
+define('BANK_NAMA',      getenv('BANK_NAMA')      ?: 'BRI');
+define('BANK_REKENING',  getenv('BANK_REKENING')  ?: '6170 0101 5893 500');
 define('BANK_ATAS_NAMA', getenv('BANK_ATAS_NAMA') ?: 'KostKu');
 
 /* ---------- Helper URL & output ---------- */

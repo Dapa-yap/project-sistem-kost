@@ -64,7 +64,7 @@ include ROOT_PATH . '/header/header.php';
             <p>Kebijakan dapat diperbarui, dan versi terbaru selalu tersedia di halaman ini.</p>
 
             <h2>10. Kontak</h2>
-            <p>Pertanyaan terkait privasi dapat disampaikan lewat <a href="<?= url('guest/kontak.php') ?>">halaman Kontak</a>, email <a href="mailto:admin@kostku.com">admin@kostku.com</a>, atau WhatsApp/telepon 0821-4033-9455.</p>
+            <p>Pertanyaan terkait privasi dapat disampaikan lewat <a href="<?= url('guest/kontak.php') ?>">halaman Kontak</a>, email <a href="mailto:admin@kostku.com">raratod01@gmail.com</a>, atau WhatsApp/telepon 0857 0632 9094.</p>
 
             <p class="legal-see">Lihat juga: <a href="<?= url('guest/syarat-ketentuan.php') ?>">Syarat &amp; Ketentuan</a></p>
         </article>

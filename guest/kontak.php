@@ -18,8 +18,8 @@ include ROOT_PATH . '/header/header.php';
             <h2>Informasi Kontak</h2>
             <div class="contact-list">
                 <div class="contact-item"><span class="contact-icon"><?= icon('pin') ?></span><div><strong>Alamat</strong><span>Jl. Kembang Turi Gg. IIIA, Jatimulyo, Kec. Lowokwaru, Kota Malang, Jawa Timur 65141</span></div></div>
-                <div class="contact-item"><span class="contact-icon"><?= icon('phone') ?></span><div><strong>Telepon / WhatsApp</strong><span>0821-4033-9455</span></div></div>
-                <div class="contact-item"><span class="contact-icon"><?= icon('mail') ?></span><div><strong>Email</strong><span>admin@kostku.com</span></div></div>
+                <div class="contact-item"><span class="contact-icon"><?= icon('phone') ?></span><div><strong>Telepon / WhatsApp</strong><span>0857 0632 9094</span></div></div>
+                <div class="contact-item"><span class="contact-icon"><?= icon('mail') ?></span><div><strong>Email</strong><span>raratod01@gmail.com</span></div></div>
                 <div class="contact-item"><span class="contact-icon"><?= icon('clock') ?></span><div><strong>Jam kunjungan</strong><span>Senin–Sabtu, 09.00–17.00</span></div></div>
             </div>
         </div>
